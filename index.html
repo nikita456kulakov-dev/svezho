@@ -89,6 +89,7 @@
   .job { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .job p { margin: 4px 0; color: var(--muted); font-size: 14px; }
   .job strong { font-size: 18px; }
+  .job a { color: var(--paper); font-weight: 700; }
   .job .actions { display: flex; gap: 8px; margin-top: 10px; }
   .job .actions button { min-height: 44px; border-radius: 14px; padding: 10px 14px; font-weight: 800; background: #0e1318; }
   .job .actions button.yes { background: var(--paper); color: var(--ink-on); }
@@ -145,6 +146,10 @@
     <section class="panel" id="cabinet" hidden>
       <div class="row" style="margin-top:0"><h2 id="cabinetTitle" style="margin:0">Заявки</h2><button id="leave" type="button">К странице</button></div>
       <p class="lead" id="cabinetLead">Заявки, которые оформили клиенты.</p>
+      <div id="clientLookup" hidden>
+        <label>Телефон из заявки<input id="clientPhone" type="tel" placeholder="+7" /></label>
+        <button class="go" id="clientFind" type="button">Показать мои заявки</button>
+      </div>
       <p class="lead" id="jobs-empty">Пока пусто.</p>
       <div id="jobs"></div>
     </section>
@@ -167,6 +172,7 @@
       <p class="fine">Входит чистка выбранной мебели у вас дома. Пятна и запах входят, только если вы их отметили. Выезд по району тоже входит.</p>
       <p class="fine">Не обещаем, что уйдёт каждое старое пятно. Мебель сохнет несколько часов.</p>
       <p class="fine">Оплата на месте, когда мастер уже у вас: наличные или перевод на его номер. С карты на сайте ничего не списывается.</p>
+      <p class="fine">После кнопки заявка видна мастеру на его телефоне. Статус обновится здесь же: принял, отказал или уже выехал.</p>
       <p class="lead" id="sent" hidden></p>
       <button class="go" id="send" type="button">Оформить заказ</button>
     </div>
@@ -669,34 +675,41 @@ document.body.addEventListener("click", (event) => {
     renderSheet();
     return;
   }
-  if (t.dataset.drop != null) {
-    const drop = Number(t.dataset.drop);
-    if (Number.isInteger(drop) && jobs[drop]) jobs.splice(drop, 1);
-    saveJobs();
-    renderJobs();
+  if (t.dataset.cancel) {
+    const job = jobById(t.dataset.cancel);
+    if (job && job.status === "новая") {
+      job.status = "отменена";
+      job.note = "Клиент отменил заявку.";
+      job.updated = Date.now();
+      saveJobs();
+      renderJobs();
+    }
     return;
   }
-  if (t.dataset.no != null) {
-    const job = jobs[Number(t.dataset.no)];
+  if (t.dataset.no) {
+    const job = jobById(t.dataset.no);
     const why = document.getElementById("why" + t.dataset.no);
     if (job && job.status === "новая") {
       job.status = "отклонена";
       job.note = (why && why.value.trim()) || "Мастер не берёт этот заказ.";
+      job.updated = Date.now();
+      saveJobs();
+      renderJobs();
     }
-    saveJobs();
-    renderJobs();
     return;
   }
-  if (t.dataset.ok != null) {
-    const job = jobs[Number(t.dataset.ok)];
+  if (t.dataset.ok) {
+    const job = jobById(t.dataset.ok);
     const next = { "новая": "принята", "принята": "выехал", "выехал": "оплачена" }[job && job.status];
     if (job && next) {
       job.status = next;
-      if (next === "принята") job.note = "Мастер приедет в указанный день. Оплата на месте.";
+      job.updated = Date.now();
+      if (next === "принята") job.note = "Мастер приедет в указанный день. Оплата на месте: наличные или перевод.";
+      if (next === "выехал") job.note = "Мастер выехал. Оплата на месте, когда он будет у вас.";
       if (next === "оплачена") job.note = "Клиент оплатил мастеру на месте.";
+      saveJobs();
+      renderJobs();
     }
-    saveJobs();
-    renderJobs();
     return;
   }
   if (rebuild) buildFurniture();
@@ -727,27 +740,118 @@ function esc(value) {
     "'": "&#39;"
   }[ch]));
 }
+const BOARD = "https://mantledb.sh/v2/svezho-a194b684fecf4549/board";
+const STATUSES = ["новая", "принята", "выехал", "оплачена", "отклонена", "отменена", "подтверждена"];
+function freshId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function normalizeJob(job) {
+  const status = STATUSES.includes(job.status) ? (job.status === "подтверждена" ? "принята" : job.status) : "новая";
+  return {
+    id: String(job.id || freshId()),
+    name: String(job.name ?? ""),
+    phone: String(job.phone ?? ""),
+    address: String(job.address ?? ""),
+    when: String(job.when ?? ""),
+    area: String(job.area ?? ""),
+    lines: String(job.lines ?? ""),
+    sum: Number(job.sum) || 0,
+    status,
+    note: String(job.note ?? ""),
+    updated: Number(job.updated) || 0
+  };
+}
 function loadJobs() {
   try {
     const raw = JSON.parse(localStorage.getItem("svezho-jobs") || "[]");
     if (!Array.isArray(raw)) return [];
-    return raw.filter((job) => job && typeof job === "object").map((job) => ({
-      name: String(job.name ?? ""),
-      phone: String(job.phone ?? ""),
-      address: String(job.address ?? ""),
-      when: String(job.when ?? ""),
-      area: String(job.area ?? ""),
-      lines: String(job.lines ?? ""),
-      sum: Number(job.sum) || 0,
-      status: ["принята", "выехал", "оплачена", "отклонена", "подтверждена"].includes(job.status) ? (job.status === "подтверждена" ? "принята" : job.status) : "новая",
-      note: String(job.note ?? "")
-    }));
+    return raw.filter((job) => job && typeof job === "object").map(normalizeJob);
   } catch {
     return [];
   }
 }
 const jobs = loadJobs();
-const saveJobs = () => localStorage.setItem("svezho-jobs", JSON.stringify(jobs));
+let boardPhone = "";
+let pushRev = 0;
+let pollTimer = 0;
+let jobsSig = "";
+function jobById(id) {
+  return jobs.find((job) => job.id === id);
+}
+function phoneTail(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+function samePhone(a, b) {
+  const left = phoneTail(a);
+  const right = phoneTail(b);
+  return left.length >= 10 && left === right;
+}
+function masterPhone() {
+  try {
+    const master = JSON.parse(localStorage.getItem("svezho-master") || "null");
+    return master && master.phone ? String(master.phone) : "";
+  } catch {
+    return "";
+  }
+}
+function replaceJobs(list) {
+  jobs.splice(0, jobs.length, ...list);
+  localStorage.setItem("svezho-jobs", JSON.stringify(jobs));
+}
+function mergeJobs(local, remote) {
+  const map = new Map();
+  [...remote, ...local].forEach((job) => {
+    const item = normalizeJob(job);
+    const prev = map.get(item.id);
+    if (!prev || item.updated >= prev.updated) map.set(item.id, item);
+  });
+  return [...map.values()].sort((a, b) => b.updated - a.updated);
+}
+async function readBoard() {
+  const response = await fetch(BOARD, { cache: "no-store" });
+  if (!response.ok) throw new Error("board");
+  const data = await response.json();
+  return {
+    phone: String((data && data.phone) || ""),
+    jobs: Array.isArray(data && data.jobs) ? data.jobs.map(normalizeJob) : []
+  };
+}
+async function pushBoard() {
+  const mine = ++pushRev;
+  let remote = { phone: "", jobs: [] };
+  try { remote = await readBoard(); } catch { /* keep the local copy and try again */ }
+  if (mine !== pushRev) return;
+  const merged = mergeJobs(jobs, remote.jobs);
+  const phone = masterPhone() || boardPhone || remote.phone || "";
+  const response = await fetch(BOARD, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, jobs: merged })
+  });
+  if (!response.ok || mine !== pushRev) return;
+  boardPhone = phone;
+  replaceJobs(merged);
+  if (!document.getElementById("cabinet").hidden) renderJobs();
+}
+function saveJobs() {
+  localStorage.setItem("svezho-jobs", JSON.stringify(jobs));
+  pushBoard().catch(() => {});
+}
+async function pullBoard() {
+  try {
+    const remote = await readBoard();
+    if (remote.phone) boardPhone = remote.phone;
+    const merged = mergeJobs(jobs, remote.jobs);
+    const localNewer = jobs.some((job) => {
+      const other = remote.jobs.find((item) => item.id === job.id);
+      return !other || job.updated > other.updated;
+    });
+    replaceJobs(merged);
+    if (!document.getElementById("cabinet").hidden) renderJobs();
+    if (localNewer) pushBoard().catch(() => {});
+  } catch { /* the page still works from this phone until the network answers */ }
+}
 function orderText() {
   const extra = area === "За город" && cart.length ? 700 : 0;
   const sum = cart.reduce((s, line) => s + line.sum, 0) + extra;
@@ -770,49 +874,83 @@ function renderSheet() {
   document.getElementById("areas").innerHTML = AREAS.map((name) =>
     `<button class="chip ${name === area ? "on" : ""}" data-area="${name}" type="button">${name}</button>`).join("");
 }
-const STATUS = { "новая": "Ждёт ответа мастера", "принята": "Мастер принял", "выехал": "Мастер выехал", "оплачена": "Оплачено на месте", "отклонена": "Мастер не берёт" };
+const STATUS = { "новая": "Ждёт ответа мастера", "принята": "Мастер принял", "выехал": "Мастер выехал", "оплачена": "Оплачено на месте", "отклонена": "Мастер не берёт", "отменена": "Клиент отменил" };
 let cabinetMode = "master";
 function payLine() {
-  const master = JSON.parse(localStorage.getItem("svezho-master") || "null");
-  return master && master.phone
-    ? `Оплата на месте: наличные или перевод на ${master.phone}.`
-    : "Оплата на месте: наличные или перевод на номер мастера.";
+  const phone = masterPhone() || boardPhone;
+  return phone
+    ? `Оплата на месте: наличные или перевод на ${phone}. На сайте деньги не списываются.`
+    : "Оплата на месте: наличные или перевод на номер мастера. На сайте деньги не списываются.";
+}
+function clientPhoneValue() {
+  const field = document.getElementById("clientPhone");
+  return (field && field.value.trim()) || localStorage.getItem("svezho-client") || "";
 }
 function renderJobs() {
   const box = document.getElementById("jobs");
   const empty = document.getElementById("jobs-empty");
-  empty.hidden = jobs.length > 0;
+  const mine = clientPhoneValue();
+  const visible = cabinetMode === "client" ? jobs.filter((job) => samePhone(job.phone, mine)) : jobs.slice();
+  const sig = cabinetMode + "|" + mine + "|" + payLine() + "|" + JSON.stringify(visible);
+  if (sig === jobsSig) return;
+  jobsSig = sig;
+  empty.hidden = visible.length > 0;
   empty.textContent = cabinetMode === "client"
-    ? "Вы ещё ничего не оформили. Соберите заказ и нажмите «Оформить заказ»."
+    ? (phoneTail(mine).length >= 10 ? "По этому номеру заявок нет." : "Введите телефон, который указали в заказе.")
     : "Заявок пока нет. Когда клиент нажмёт «Оформить заказ», она появится здесь.";
   const next = { "принята": "Выехал", "выехал": "Клиент оплатил" };
-  box.innerHTML = jobs.map((job, i) => {
-    const actions = cabinetMode !== "master" ? "" : job.status === "новая"
-      ? `<input class="why" id="why${i}" placeholder="Если не берёте, коротко почему" /><div class="actions"><button class="yes" type="button" data-ok="${i}">Принять</button><button type="button" data-no="${i}">Отклонить</button></div>`
-      : `<div class="actions">${next[job.status] ? `<button class="yes" type="button" data-ok="${i}">${next[job.status]}</button>` : ""}</div>`;
-    return `<article class="job"><strong>${esc(STATUS[job.status] || job.status)} · ${esc(money(job.sum || 0))}</strong><p>${esc(job.name)}, ${esc(job.phone)}</p><p>${esc(job.when)} · ${esc(job.area)} · ${esc(job.address)}</p><p>${esc(job.lines)}</p><p class="fine">Входит чистка этой мебели у клиента дома. Пятна и запах входят, только если они есть в строке заказа.</p><p class="fine">${esc(payLine())}</p>${job.note ? `<p>${esc(job.note)}</p>` : ""}${actions}</article>`;
+  box.innerHTML = visible.map((job) => {
+    const call = cabinetMode === "client" && (masterPhone() || boardPhone) && (job.status === "принята" || job.status === "выехал")
+      ? `<p><a href="tel:+7${esc(phoneTail(masterPhone() || boardPhone))}">Позвонить мастеру</a></p>` : "";
+    const actions = cabinetMode === "client"
+      ? (job.status === "новая" ? `<div class="actions"><button type="button" data-cancel="${esc(job.id)}">Отменить заявку</button></div>` : "")
+      : job.status === "новая"
+        ? `<input class="why" id="why${esc(job.id)}" placeholder="Если не берёте, коротко почему" /><div class="actions"><button class="yes" type="button" data-ok="${esc(job.id)}">Принять</button><button type="button" data-no="${esc(job.id)}">Отклонить</button></div>`
+        : `<div class="actions">${next[job.status] ? `<button class="yes" type="button" data-ok="${esc(job.id)}">${next[job.status]}</button>` : ""}</div>`;
+    return `<article class="job"><strong>${esc(STATUS[job.status] || job.status)} · ${esc(money(job.sum || 0))}</strong><p>${esc(job.name)}, ${esc(job.phone)}</p><p>${esc(job.when)} · ${esc(job.area)} · ${esc(job.address)}</p><p>${esc(job.lines)}</p><p class="fine">Входит чистка этой мебели у клиента дома. Пятна и запах входят, только если они есть в строке заказа. Старые пятна могут остаться, мебель сохнет несколько часов.</p><p class="fine">${esc(payLine())}</p>${job.note ? `<p>${esc(job.note)}</p>` : ""}${call}${actions}</article>`;
   }).join("");
+}
+function startPoll() {
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => {
+    if (document.hidden || document.getElementById("cabinet").hidden) return;
+    pullBoard();
+  }, 6000);
 }
 function showCabinet(mode) {
   cabinetMode = mode;
+  jobsSig = "";
   document.getElementById("cabinetTitle").textContent = mode === "client" ? "Мои заявки" : "Заявки клиентов";
   document.getElementById("cabinetLead").textContent = mode === "client"
-    ? "Статус меняется, когда мастер примет, отклонит или отметит оплату."
+    ? "Здесь статус вашей заявки. Мастер видит её у себя. Деньги он не берёт заранее: платите на месте, наличными или переводом."
     : "Примите заявку или отклоните и напишите, почему. Деньги клиент отдаёт вам на месте.";
+  document.getElementById("clientLookup").hidden = mode !== "client";
+  if (mode === "client") document.getElementById("clientPhone").value = localStorage.getItem("svezho-client") || "";
   document.getElementById("cabinet").hidden = false;
   document.getElementById("shop").hidden = true;
   document.getElementById("bar").hidden = true;
   document.getElementById("sheet").classList.remove("open");
   document.getElementById("gate").classList.remove("open");
   renderJobs();
+  startPoll();
+  pullBoard();
 }
 function showMaster() { showCabinet("master"); }
 function showShop() {
+  clearInterval(pollTimer);
   document.getElementById("cabinet").hidden = true;
   document.getElementById("shop").hidden = false;
   document.getElementById("bar").hidden = false;
   resize();
 }
+document.getElementById("clientFind").onclick = () => {
+  const phone = document.getElementById("clientPhone").value.trim();
+  if (phoneTail(phone).length < 10) return;
+  localStorage.setItem("svezho-client", phone);
+  jobsSig = "";
+  renderJobs();
+  pullBoard();
+};
 document.getElementById("open").onclick = () => { renderSheet(); document.getElementById("sheet").classList.add("open"); };
 document.getElementById("close").onclick = () => document.getElementById("sheet").classList.remove("open");
 document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") e.currentTarget.classList.remove("open"); };
@@ -853,8 +991,11 @@ document.getElementById("gateGo").onclick = () => {
     err.textContent = "Почта или пароль не сходятся.";
     return;
   }
-  if (!known) localStorage.setItem("svezho-master", JSON.stringify({ mail, phone, pass }));
+  const savedPhone = known && known.phone ? known.phone : phone;
+  if (!known) localStorage.setItem("svezho-master", JSON.stringify({ mail, phone: savedPhone, pass }));
+  boardPhone = savedPhone;
   err.hidden = true;
+  saveJobs();
   showMaster();
 };
 document.getElementById("when").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
@@ -872,7 +1013,9 @@ document.getElementById("send").onclick = () => {
   }
   const extra = area === "За город" ? 700 : 0;
   const sum = cart.reduce((s, line) => s + line.sum, 0) + extra;
+  localStorage.setItem("svezho-client", phone);
   jobs.unshift({
+    id: freshId(),
     name,
     phone,
     address,
@@ -881,7 +1024,8 @@ document.getElementById("send").onclick = () => {
     lines: cart.map((line) => `${line.name} × ${line.qty}`).join(", "),
     sum,
     status: "новая",
-    note: ""
+    note: "",
+    updated: Date.now()
   });
   saveJobs();
   cart = [];
@@ -890,6 +1034,7 @@ document.getElementById("send").onclick = () => {
   showCabinet("client");
 };
 paint();
+pullBoard();
 </script>
 </body>
 </html>

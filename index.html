@@ -101,6 +101,8 @@
   .chip { min-height: 44px; background: #0e1318; border-radius: 999px; padding: 8px 14px; font-weight: 700; }
   .chip.on { background: var(--paper); color: var(--ink-on); }
   .go { width: 100%; min-height: 52px; margin-top: 14px; background: var(--paper); color: var(--ink-on); border-radius: 16px; padding: 15px; font-weight: 800; }
+  .fine { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .why { width: 100%; margin-top: 8px; }
   .err { position: absolute; left: 16px; right: 16px; top: 16px; color: #ffd0d0; font-size: 14px; }
   @media (prefers-reduced-motion: reduce) {
     .switch i { transition: none; }
@@ -112,8 +114,8 @@
     <header>
       <div class="brand">свежо<small>демо-версия</small></div>
       <div style="display:flex;gap:8px">
-        <button class="gear" id="gear" type="button" aria-label="Вход для мастера"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.2v2.2M12 18.6v2.2M4.7 6.1l1.6 1.6M17.7 16.3l1.6 1.6M3.2 12h2.2M18.6 12h2.2M4.7 17.9l1.6-1.6M17.7 7.7l1.6-1.6"/></svg></button>
         <button class="order-btn" id="open" type="button">Заказ <span class="badge" id="count">0</span></button>
+        <button class="gear" id="gear" type="button" aria-label="Клиент или мастер"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.2v2.2M12 18.6v2.2M4.7 6.1l1.6 1.6M17.7 16.3l1.6 1.6M3.2 12h2.2M18.6 12h2.2M4.7 17.9l1.6-1.6M17.7 7.7l1.6-1.6"/></svg></button>
       </div>
     </header>
     <div id="shop">
@@ -141,9 +143,9 @@
     </section>
     </div>
     <section class="panel" id="cabinet" hidden>
-      <div class="row" style="margin-top:0"><h2 style="margin:0">Кабинет мастера</h2><button id="leave" type="button">Выйти</button></div>
-      <p class="lead">Новая заявка, потом «Принять», «Выехал», «Оплачено». Деньги клиент отдаёт мастеру сам, здесь только отметка.</p>
-      <p class="lead" id="jobs-empty">Пока пусто. Клиент оформляет заказ, и он появляется здесь.</p>
+      <div class="row" style="margin-top:0"><h2 id="cabinetTitle" style="margin:0">Заявки</h2><button id="leave" type="button">К странице</button></div>
+      <p class="lead" id="cabinetLead">Заявки, которые оформили клиенты.</p>
+      <p class="lead" id="jobs-empty">Пока пусто.</p>
       <div id="jobs"></div>
     </section>
   </div>
@@ -162,18 +164,28 @@
       <label>Дата<input id="when" type="date" /></label>
       <label>Имя<input id="name" placeholder="Как к вам обращаться" /></label>
       <label>Телефон<input id="phone" type="tel" placeholder="+7" /></label>
-      <p class="lead" id="sent" hidden>Заявка ушла мастеру. Он отметит: принята, выехал, оплачено.</p>
+      <p class="fine">Входит чистка выбранной мебели у вас дома. Пятна и запах входят, только если вы их отметили. Выезд по району тоже входит.</p>
+      <p class="fine">Не обещаем, что уйдёт каждое старое пятно. Мебель сохнет несколько часов.</p>
+      <p class="fine">Оплата на месте, когда мастер уже у вас: наличные или перевод на его номер. С карты на сайте ничего не списывается.</p>
+      <p class="lead" id="sent" hidden></p>
       <button class="go" id="send" type="button">Оформить заказ</button>
     </div>
   </div>
   <div class="sheet" id="gate">
     <div class="sheet-card">
-      <div class="row" style="margin-top:0"><h2 style="margin:0">Вход мастера</h2><button id="gateClose" type="button">Закрыть</button></div>
-      <p class="lead" id="gateLead">Клиенту сюда не нужно.</p>
-      <label>Почта<input id="masterMail" type="email" autocomplete="username" placeholder="name@mail.ru" /></label>
-      <label>Пароль<input id="masterPass" type="password" autocomplete="current-password" placeholder="Пароль" /></label>
-      <p class="lead" id="gateErr" hidden></p>
-      <button class="go" id="gateGo" type="button">Войти</button>
+      <div class="row" style="margin-top:0"><h2 style="margin:0">Кто смотрит</h2><button id="gateClose" type="button">Закрыть</button></div>
+      <div id="who" style="display:flex;gap:8px;margin-top:12px">
+        <button class="go" id="asClient" type="button" style="margin-top:0">Я клиент</button>
+        <button class="go" id="asMaster" type="button" style="margin-top:0">Я мастер</button>
+      </div>
+      <div id="masterForm" hidden>
+        <p class="lead" id="gateLead">Первый раз: почта, телефон и пароль запоминаются на этом телефоне. Заявки открываются здесь.</p>
+        <label>Почта<input id="masterMail" type="email" autocomplete="username" placeholder="name@mail.ru" /></label>
+        <label id="phoneLabel">Телефон<input id="masterPhone" type="tel" placeholder="+7" /></label>
+        <label>Пароль<input id="masterPass" type="password" autocomplete="current-password" placeholder="Не короче 4 знаков" /></label>
+        <p class="lead" id="gateErr" hidden></p>
+        <button class="go" id="gateGo" type="button">Зарегистрироваться</button>
+      </div>
     </div>
   </div>
 <script type="importmap">
@@ -420,7 +432,7 @@ function rug(wide) {
 }
 
 const FILES = {
-  sofa: ["models/sofa2.glb?v=8", "models/sofa3.glb?v=8", "models/sofaL.glb?v=13"],
+  sofa: ["models/sofa2.glb?v=8", "models/sofa3.glb?v=8", "models/sofaL.glb?v=15"],
   chair: ["models/armchair.glb?v=14", "models/folding.glb?v=8"],
   mattress: ["models/mattress1.glb?v=8", "models/mattress2.glb?v=8"],
   stool: ["models/chair.glb?v=11", "models/chair_arms.glb?v=12"],
@@ -664,10 +676,25 @@ document.body.addEventListener("click", (event) => {
     renderJobs();
     return;
   }
+  if (t.dataset.no != null) {
+    const job = jobs[Number(t.dataset.no)];
+    const why = document.getElementById("why" + t.dataset.no);
+    if (job && job.status === "новая") {
+      job.status = "отклонена";
+      job.note = (why && why.value.trim()) || "Мастер не берёт этот заказ.";
+    }
+    saveJobs();
+    renderJobs();
+    return;
+  }
   if (t.dataset.ok != null) {
     const job = jobs[Number(t.dataset.ok)];
     const next = { "новая": "принята", "принята": "выехал", "выехал": "оплачена" }[job && job.status];
-    if (job && next) job.status = next;
+    if (job && next) {
+      job.status = next;
+      if (next === "принята") job.note = "Мастер приедет в указанный день. Оплата на месте.";
+      if (next === "оплачена") job.note = "Клиент оплатил мастеру на месте.";
+    }
     saveJobs();
     renderJobs();
     return;
@@ -712,7 +739,8 @@ function loadJobs() {
       area: String(job.area ?? ""),
       lines: String(job.lines ?? ""),
       sum: Number(job.sum) || 0,
-      status: ["принята", "выехал", "оплачена", "подтверждена"].includes(job.status) ? (job.status === "подтверждена" ? "принята" : job.status) : "новая"
+      status: ["принята", "выехал", "оплачена", "отклонена", "подтверждена"].includes(job.status) ? (job.status === "подтверждена" ? "принята" : job.status) : "новая",
+      note: String(job.note ?? "")
     }));
   } catch {
     return [];
@@ -742,13 +770,35 @@ function renderSheet() {
   document.getElementById("areas").innerHTML = AREAS.map((name) =>
     `<button class="chip ${name === area ? "on" : ""}" data-area="${name}" type="button">${name}</button>`).join("");
 }
+const STATUS = { "новая": "Ждёт ответа мастера", "принята": "Мастер принял", "выехал": "Мастер выехал", "оплачена": "Оплачено на месте", "отклонена": "Мастер не берёт" };
+let cabinetMode = "master";
+function payLine() {
+  const master = JSON.parse(localStorage.getItem("svezho-master") || "null");
+  return master && master.phone
+    ? `Оплата на месте: наличные или перевод на ${master.phone}.`
+    : "Оплата на месте: наличные или перевод на номер мастера.";
+}
 function renderJobs() {
   const box = document.getElementById("jobs");
-  document.getElementById("jobs-empty").hidden = jobs.length > 0;
-  const label = { "новая": "Принять", "принята": "Выехал", "выехал": "Оплачено" };
-  box.innerHTML = jobs.map((job, i) => `<article class="job"><strong>${esc(job.name)} · ${esc(money(job.sum || 0))}</strong><p>${esc(job.phone)}</p><p>${esc(job.area)} · ${esc(job.address)}</p><p>${esc(job.when)}</p><p>${esc(job.lines)}</p><p>${esc(job.status)}</p><div class="actions">${label[job.status] ? `<button class="yes" type="button" data-ok="${i}">${label[job.status]}</button>` : ""}<button type="button" data-drop="${i}">Удалить</button></div></article>`).join("");
+  const empty = document.getElementById("jobs-empty");
+  empty.hidden = jobs.length > 0;
+  empty.textContent = cabinetMode === "client"
+    ? "Вы ещё ничего не оформили. Соберите заказ и нажмите «Оформить заказ»."
+    : "Заявок пока нет. Когда клиент нажмёт «Оформить заказ», она появится здесь.";
+  const next = { "принята": "Выехал", "выехал": "Клиент оплатил" };
+  box.innerHTML = jobs.map((job, i) => {
+    const actions = cabinetMode !== "master" ? "" : job.status === "новая"
+      ? `<input class="why" id="why${i}" placeholder="Если не берёте, коротко почему" /><div class="actions"><button class="yes" type="button" data-ok="${i}">Принять</button><button type="button" data-no="${i}">Отклонить</button></div>`
+      : `<div class="actions">${next[job.status] ? `<button class="yes" type="button" data-ok="${i}">${next[job.status]}</button>` : ""}</div>`;
+    return `<article class="job"><strong>${esc(STATUS[job.status] || job.status)} · ${esc(money(job.sum || 0))}</strong><p>${esc(job.name)}, ${esc(job.phone)}</p><p>${esc(job.when)} · ${esc(job.area)} · ${esc(job.address)}</p><p>${esc(job.lines)}</p><p class="fine">Входит чистка этой мебели у клиента дома. Пятна и запах входят, только если они есть в строке заказа.</p><p class="fine">${esc(payLine())}</p>${job.note ? `<p>${esc(job.note)}</p>` : ""}${actions}</article>`;
+  }).join("");
 }
-function showMaster() {
+function showCabinet(mode) {
+  cabinetMode = mode;
+  document.getElementById("cabinetTitle").textContent = mode === "client" ? "Мои заявки" : "Заявки клиентов";
+  document.getElementById("cabinetLead").textContent = mode === "client"
+    ? "Статус меняется, когда мастер примет, отклонит или отметит оплату."
+    : "Примите заявку или отклоните и напишите, почему. Деньги клиент отдаёт вам на месте.";
   document.getElementById("cabinet").hidden = false;
   document.getElementById("shop").hidden = true;
   document.getElementById("bar").hidden = true;
@@ -756,6 +806,7 @@ function showMaster() {
   document.getElementById("gate").classList.remove("open");
   renderJobs();
 }
+function showMaster() { showCabinet("master"); }
 function showShop() {
   document.getElementById("cabinet").hidden = true;
   document.getElementById("shop").hidden = false;
@@ -765,56 +816,78 @@ function showShop() {
 document.getElementById("open").onclick = () => { renderSheet(); document.getElementById("sheet").classList.add("open"); };
 document.getElementById("close").onclick = () => document.getElementById("sheet").classList.remove("open");
 document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") e.currentTarget.classList.remove("open"); };
-document.getElementById("gear").onclick = () => {
-  if (!document.getElementById("cabinet").hidden) { showShop(); return; }
+function openGate() {
   const known = JSON.parse(localStorage.getItem("svezho-master") || "null");
+  document.getElementById("who").hidden = false;
+  document.getElementById("masterForm").hidden = true;
   document.getElementById("gateLead").textContent = known
-    ? "Введите почту и пароль мастера."
-    : "Первый вход: почта и пароль сохранятся на этом телефоне. Клиенту сюда не нужно.";
+    ? "Введите почту и пароль, которые сохранили в первый раз."
+    : "Первый раз: почта, телефон и пароль запоминаются на этом телефоне. Заявки открываются здесь.";
+  document.getElementById("phoneLabel").hidden = !!known;
+  document.getElementById("gateGo").textContent = known ? "Войти" : "Зарегистрироваться";
   document.getElementById("gateErr").hidden = true;
   document.getElementById("gate").classList.add("open");
+}
+document.getElementById("gear").onclick = openGate;
+document.getElementById("asClient").onclick = () => showCabinet("client");
+document.getElementById("asMaster").onclick = () => {
+  document.getElementById("who").hidden = true;
+  document.getElementById("masterForm").hidden = false;
 };
 document.getElementById("gateClose").onclick = () => document.getElementById("gate").classList.remove("open");
 document.getElementById("gate").onclick = (e) => { if (e.target.id === "gate") e.currentTarget.classList.remove("open"); };
 document.getElementById("leave").onclick = () => showShop();
 document.getElementById("gateGo").onclick = () => {
   const mail = document.getElementById("masterMail").value.trim();
+  const phone = document.getElementById("masterPhone").value.trim();
   const pass = document.getElementById("masterPass").value;
   const err = document.getElementById("gateErr");
-  if (!mail || pass.length < 4) {
+  const known = JSON.parse(localStorage.getItem("svezho-master") || "null");
+  if (!mail || pass.length < 4 || (!known && phone.length < 6)) {
     err.hidden = false;
-    err.textContent = "Нужны почта и пароль, хотя бы 4 знака.";
+    err.textContent = known ? "Нужны почта и пароль, хотя бы 4 знака." : "Нужны почта, телефон и пароль от 4 знаков.";
     return;
   }
-  const known = JSON.parse(localStorage.getItem("svezho-master") || "null");
   if (known && (known.mail !== mail || known.pass !== pass)) {
     err.hidden = false;
     err.textContent = "Почта или пароль не сходятся.";
     return;
   }
-  if (!known) localStorage.setItem("svezho-master", JSON.stringify({ mail, pass }));
+  if (!known) localStorage.setItem("svezho-master", JSON.stringify({ mail, phone, pass }));
   err.hidden = true;
   showMaster();
 };
 document.getElementById("when").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 document.getElementById("send").onclick = () => {
-  if (!cart.length) return;
-  const extra = area === "За город" && cart.length ? 700 : 0;
+  const sent = document.getElementById("sent");
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const address = document.getElementById("address").value.trim();
+  if (!cart.length || name.length < 2 || phone.length < 6 || address.length < 3) {
+    sent.hidden = false;
+    sent.textContent = !cart.length
+      ? "Сначала нажмите «Добавить в заказ». Цифра у «Заказ» — это корзина, ещё не заявка."
+      : "Нужны имя, телефон и адрес, иначе мастеру некуда ехать.";
+    return;
+  }
+  const extra = area === "За город" ? 700 : 0;
   const sum = cart.reduce((s, line) => s + line.sum, 0) + extra;
   jobs.unshift({
-    name: document.getElementById("name").value || "Без имени",
-    phone: document.getElementById("phone").value || "—",
-    address: document.getElementById("address").value || "—",
+    name,
+    phone,
+    address,
     when: document.getElementById("when").value,
     area,
     lines: cart.map((line) => `${line.name} × ${line.qty}`).join(", "),
     sum,
-    status: "новая"
+    status: "новая",
+    note: ""
   });
   saveJobs();
   cart = [];
   paint();
-  document.getElementById("sent").hidden = false;
+  sent.hidden = true;
+  showCabinet("client");
 };
 paint();
 </script>

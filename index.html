@@ -13,9 +13,8 @@
 <title>свежо — химчистка мебели в Рязани</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <style>
-  @font-face { font-family: Manrope; font-weight: 500; font-display: swap; src: url("vendor/fonts/manrope-500.ttf") format("truetype"); }
-  @font-face { font-family: Manrope; font-weight: 700; font-display: swap; src: url("vendor/fonts/manrope-700.ttf") format("truetype"); }
-  @font-face { font-family: Manrope; font-weight: 800; font-display: swap; src: url("vendor/fonts/manrope-800.ttf") format("truetype"); }
+  @font-face { font-family: Manrope; font-weight: 500 800; font-display: swap; src: url("vendor/fonts/manrope-cyr.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: Manrope; font-weight: 500 800; font-display: swap; src: url("vendor/fonts/manrope-lat.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
 <style>
   :root {
@@ -38,6 +37,7 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 6; }
   .brand { font-weight: 800; letter-spacing: .14em; font-size: 15px; text-transform: lowercase; }
   .brand small { display: block; margin-top: 2px; letter-spacing: .08em; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .brand small[hidden] { display: none; }
   .call, .order-btn {
     min-height: 44px; display: flex; align-items: center; gap: 8px;
     border-radius: 999px; padding: 0 14px; font-weight: 800; text-decoration: none;
@@ -65,10 +65,13 @@
       radial-gradient(70% 45% at 50% 78%, rgba(156, 191, 134, .24), transparent 62%),
       radial-gradient(90% 70% at 50% 20%, #314038 0%, #141c18 48%, #10151b 100%);
   }
-  canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .stage, canvas { touch-action: pan-y; }
+  canvas { width: 100%; height: 100%; display: block; }
   .poster { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--muted); font-weight: 700; }
   .poster[hidden] { display: none; }
   .hint { position: absolute; left: 16px; right: 16px; bottom: 14px; text-align: center; color: rgba(246,243,238,.78); font-size: 13px; pointer-events: none; }
+  .hint[hidden] { display: none; }
+  .call-note { margin: 10px 0 0; color: var(--paper); font-weight: 700; }
   .dock { display: flex; gap: 6px; margin-top: 12px; }
   .dock button { flex: 1; min-height: 64px; border-radius: 18px; padding: 8px 2px; color: #d7ddd6; font-size: 12px; font-weight: 700; background: #12181f; }
   .dock button.on { background: var(--paper); color: var(--ink-on); }
@@ -97,6 +100,13 @@
     :root { --page: min(1080px, calc(100% - 48px)); }
     .shop-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: start; }
     .stage { height: 560px; }
+    .add, .go { width: 360px; max-width: 360px; flex: none; }
+  }
+  @media (max-width: 360px) {
+    .app { padding-left: 10px; padding-right: 10px; }
+    header { gap: 6px; }
+    .call, .order-btn { padding: 0 10px; }
+    .brand small { white-space: nowrap; letter-spacing: 0; font-size: 10px; }
   }
   .sum small { display: block; color: var(--muted); font-size: 12px; }
   .sum strong { font-size: 26px; letter-spacing: -.03em; }
@@ -120,6 +130,9 @@
     width: 100%; margin-top: 6px; background: #0e1318; border: 1px solid var(--line);
     border-radius: 14px; padding: 14px; font-size: 16px;
   }
+  input.bad { border-color: #e7a0a0; }
+  .field-err { display: block; margin-top: 6px; color: #ffd0d0; font-size: 13px; font-weight: 700; }
+  .field-err[hidden] { display: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .chip { min-height: 44px; background: #0e1318; border-radius: 999px; padding: 8px 14px; font-weight: 700; }
   .chip.on { background: var(--paper); color: var(--ink-on); }
@@ -138,19 +151,20 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">свежо<small>демо-версия</small></div>
+      <div class="brand"><span id="brandName">свежо</span><small id="demoTag">демо-версия</small></div>
       <div style="display:flex;gap:8px">
         <a class="call" id="call" href="#how">Позвонить</a>
         <button class="order-btn" id="open" type="button">Заказ <span class="badge" id="count">0</span></button>
       </div>
     </header>
+    <p class="call-note" id="callNote" hidden></p>
     <div id="shop">
     <h1 id="headline">Химчистка мебели на дому в Рязани.</h1>
-    <p class="lead" id="lead">Выберите вещь, цена появится сразу.</p>
+    <p class="lead" id="lead">Выберите мебель и сразу увидите цену. Чистим у вас дома.</p>
     <div class="shop-grid">
     <div class="stage" id="stage">
       <div class="poster" id="poster">Модель открывается. Цену можно считать сразу.</div>
-      <div class="hint">Потяните, чтобы повернуть</div>
+      <div class="hint" id="hint">Потяните, чтобы повернуть</div>
       <div class="err" id="err" hidden></div>
     </div>
     <div>
@@ -175,17 +189,19 @@
     <section class="panel" id="how">
       <h2>Как это проходит</h2>
       <ol class="steps">
-        <li>Выбираете мебель, район и дату. Сумма написана в заказе. Выезд за город считается отдельно: +700 ₽.</li>
-        <li>Звоните по кнопке «Позвонить». Мастер говорит, сможет ли приехать в этот день.</li>
-        <li>Он чистит мебель у вас дома. Платите ему на месте: наличные или перевод на его номер. С карты на сайте ничего не списывается.</li>
+        <li id="step1"></li>
+        <li id="step2"></li>
+        <li id="step3"></li>
       </ol>
-      <p class="fine">Не обещаем, что уйдёт каждое старое пятно. Мебель сохнет несколько часов.</p>
-      <p class="fine" id="demoNote">Это демо. Заявка никуда не отправляется. Номер для звонка подставляется, когда страница становится вашей.</p>
+      <p class="fine" id="outTownLine"></p>
+      <p class="fine" id="demoNote"></p>
     </section>
     <section class="panel" id="included">
       <h2>Что входит</h2>
-      <p class="fine">Чистка выбранной мебели у вас дома. Сильные пятна и запах входят, только если вы их отметили. Выезд по району входит в сумму, за город считается отдельно.</p>
-      <p class="fine">Сушка занимает несколько часов. Не обещаем, что уйдёт каждое старое пятно. Чистят составом для ткани прямо на месте, мебель не увозят.</p>
+      <p class="fine" id="includedLine"></p>
+      <p class="fine" id="stainLine"></p>
+      <p class="fine" id="leatherLine"></p>
+      <p class="fine" id="dryLine"></p>
     </section>
     <section class="panel faq" id="faq">
       <h2>Частые вопросы</h2>
@@ -218,16 +234,15 @@
       <div class="row" style="margin-top:0"><h2 style="margin:0">Заказ</h2><button id="close" type="button">Закрыть</button></div>
       <div id="lines"></div>
       <div class="chips" id="areas"></div>
-      <label>Улица и дом<input id="address" placeholder="Например, Московское шоссе, 12" /></label>
-      <label>Дата<input id="when" type="date" /></label>
-      <label>Имя<input id="name" placeholder="Как к вам обращаться" /></label>
-      <label>Телефон<input id="phone" type="tel" inputmode="tel" placeholder="+7 900 000-00-00" /><span class="fine">Не меньше 11 цифр, например +7 900 000-00-00.</span></label>
+      <label>Улица и дом<input id="address" autocomplete="street-address" placeholder="Например, Мира 5" /><span class="field-err" id="addressErr" hidden></span></label>
+      <label>Дата<input id="when" type="date" /><span class="field-err" id="whenErr" hidden></span></label>
+      <div class="chips" id="times"></div>
+      <label>Имя<input id="name" autocomplete="name" placeholder="Как к вам обращаться" /><span class="field-err" id="nameErr" hidden></span></label>
+      <label>Телефон<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 4912 00-00-00" /><span class="fine" id="phoneHint"></span><span class="field-err" id="phoneErr" hidden></span></label>
       <p class="total" id="total"></p>
-      <p class="fine">Входит чистка выбранной мебели у вас дома. Пятна и запах входят, только если вы их отметили.</p>
-      <p class="fine">Не обещаем, что уйдёт каждое старое пятно. Мебель сохнет несколько часов.</p>
-      <p class="fine">Оплата на месте: наличные или перевод на номер мастера. Сайт ничего не списывает и не сохраняет имя, телефон и адрес.</p>
+      <p class="fine" id="payLine"></p>
       <p class="lead" id="sent" hidden></p>
-      <button class="go" id="send" type="button">Оформить</button>
+      <button class="go" id="send" type="button">Оставить заявку</button>
     </div>
   </div>
 <script type="importmap">
@@ -254,10 +269,26 @@ const SITE = {
   stain: 300,
   smell: 0.3,
   demo: true,
+  demoLabel: "демо-версия",
+  demoSent: "Это демо, заявка никуда не отправляется.",
+  callMissing: "В вашей версии здесь будет ваш номер",
+  lead: "Выберите мебель и сразу увидите цену. Чистим у вас дома.",
+  steps: [
+    "Посчитайте цену: мебель, пятна, запах, район.",
+    "Позвоните или оставьте заявку. Договоримся о времени.",
+    "Мастер почистит мебель у вас дома. Оплата на месте."
+  ],
+  stainNote: "Старые пятна уходят не всегда. Мастер скажет об этом до начала работы.",
+  leatherNote: "Кожу чистят отдельно от ткани. Состав мастер называет до начала работы.",
+  dryNote: "Сушка занимает несколько часов. Мебель не увозят.",
+  payNote: "Оплата на месте: наличные или перевод на номер мастера. Сайт ничего не списывает и не сохраняет имя, телефон и адрес.",
+  emptyCart: "В заказе пока пусто. Выберите мебель и нажмите «Добавить в заказ».",
+  phoneHint: "11 цифр, первая 7 или 8. Городской тоже подходит: +7 4912 00-00-00.",
+  slots: ["утро", "день", "вечер"],
   sofa: [["2 места", 2000], ["3 места", 2500], ["Угловой", 3500]],
   chair: [["Обычное", 1000], ["Раскладное", 1400]],
   mattress: [["Односпальный", 2000], ["Двуспальный", 2500]],
-  stool: [["Мягкий", 400], ["Со спинкой", 500]],
+  stool: [["Без спинки", 400], ["Со спинкой", 500]],
   rug: [["до 4 м²", 1500], ["до 8 м²", 2500]]
 };
 const CATALOG = {
@@ -285,53 +316,79 @@ let leather = false;
 let stain = false;
 let smell = false;
 let area = SITE.districts[0];
+let slot = SITE.slots[1];
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* браузер запретил хранилище */ }
+}
+function storageRemove(key) {
+  try { localStorage.removeItem(key); } catch { /* браузер запретил хранилище */ }
+}
 function loadCart() {
   try {
-    const raw = JSON.parse(localStorage.getItem("svezho-cart") || "[]");
+    const raw = JSON.parse(storageGet("svezho-cart") || "[]");
     if (!Array.isArray(raw)) return [];
-    return raw.filter((line) => line && line.name).map((line) => ({
-      name: String(line.name),
-      qty: Number(line.qty) || 1,
-      sum: Number(line.sum) || 0
+    return raw.filter((line) => line && CATALOG[line.kind] && CATALOG[line.kind].variants[line.variant]).map((line) => ({
+      kind: line.kind,
+      variant: Number(line.variant),
+      leather: Boolean(line.leather),
+      stain: Boolean(line.stain),
+      smell: Boolean(line.smell),
+      qty: Math.min(20, Math.max(1, Number(line.qty) || 1))
     }));
   } catch {
     return [];
   }
 }
 let cart = loadCart();
-const saveCart = () => localStorage.setItem("svezho-cart", JSON.stringify(cart));
+const saveCart = () => storageSet("svezho-cart", JSON.stringify(cart));
 const stage = document.getElementById("stage");
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(stage.clientWidth, Math.max(stage.clientHeight, 1));
-renderer.shadowMap.enabled = true;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-stage.insertBefore(renderer.domElement, stage.firstChild);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(32, stage.clientWidth / Math.max(stage.clientHeight, 1), 0.1, 40);
-camera.position.set(0, 1.85, 4.1);
-camera.lookAt(0, 0.4, 0);
-const root = new THREE.Group();
-scene.add(root);
-scene.add(new THREE.AmbientLight(0xf2f6ff, 0.85));
-const key = new THREE.DirectionalLight(0xffffff, 2.4);
-key.position.set(2.4, 4.2, 3.2);
-key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
-scene.add(key);
-const rim = new THREE.DirectionalLight(0x9eb6ff, 0.9);
-rim.position.set(-3, 2, -2);
-scene.add(rim);
-const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.ShadowMaterial({ opacity: 0.38 }));
-floor.rotation.x = -Math.PI / 2;
-floor.position.y = -0.02;
-floor.receiveShadow = true;
-scene.add(floor);
+let renderer = null;
+let camera = null;
+let root = null;
+let scene = null;
+let viewOk = false;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(stage.clientWidth, Math.max(stage.clientHeight, 1));
+  renderer.shadowMap.enabled = true;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(32, stage.clientWidth / Math.max(stage.clientHeight, 1), 0.1, 40);
+  camera.position.set(0, 1.85, 4.1);
+  camera.lookAt(0, 0.4, 0);
+  root = new THREE.Group();
+  scene.add(root);
+  scene.add(new THREE.AmbientLight(0xf2f6ff, 0.85));
+  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  key.position.set(2.4, 4.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffe2c4, 1.15);
+  rim.position.set(-2.2, 3.2, 2.4);
+  scene.add(rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.ShadowMaterial({ opacity: 0.38 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.02;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  viewOk = true;
+} catch (error) {
+  const poster = document.getElementById("poster");
+  poster.hidden = false;
+  poster.textContent = "Модель не открылась. Цену всё равно можно посчитать.";
+  console.error(error);
+}
 const FILES = {
   sofa: ["models/sofa2.glb?v=8", "models/sofa3.glb?v=8", "models/sofaL.glb?v=15"],
   chair: ["models/armchair.glb?v=14", "models/folding.glb?v=17"],
   mattress: ["models/mattress1.glb?v=9", "models/mattress2.glb?v=9"],
-  stool: ["models/chair.glb?v=11", "models/chair_arms.glb?v=12"],
+  stool: ["models/chair.glb?v=18", "models/chair_arms.glb?v=18"],
   rug: ["models/rug.glb?v=16", "models/rug_big.glb?v=16"]
 };
 const loader = new GLTFLoader();
@@ -353,8 +410,9 @@ function fit(obj) {
     const next = list.map((material) => {
       const copy = material.clone();
       if (leather && copy.color) {
-        copy.color.lerp(new THREE.Color("#c4a574"), 0.55);
-        copy.roughness = 0.42;
+        copy.color.set("#8a4e2b");
+        copy.roughness = 0.18;
+        if ("metalness" in copy) copy.metalness = 0.22;
       }
       return copy;
     });
@@ -362,7 +420,7 @@ function fit(obj) {
   });
   const footprint = Math.max(size.x, size.z, 0.001);
   let target = { sofa: 1.52, chair: 1.05, mattress: 1.55, stool: 0.95, rug: variant ? 1.72 : 1.18 }[kind] || 1.45;
-  if (kind === "sofa" && variant === 2) target = 1.02;
+  if (kind === "sofa" && variant === 2) target = 1.28;
   const heightCap = { sofa: 1.2, chair: 1.02, mattress: 0.62, stool: 1.25, rug: 0.28 }[kind] || 1.1;
   let scale = target / footprint;
   if (size.y * scale > heightCap) scale = heightCap / size.y;
@@ -418,7 +476,31 @@ function seatSpots(obj) {
   const pick = kind === "sofa" && variant === 2 ? found[Math.min(found.length - 1, Math.floor(found.length * 0.55))] : found[0];
   return [pick.local];
 }
+function stainMap() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  const blot = (x, y, radius, alpha) => {
+    const paint = ctx.createRadialGradient(x, y, radius * 0.08, x, y, radius);
+    paint.addColorStop(0, `rgba(122, 72, 36, ${alpha})`);
+    paint.addColorStop(0.45, `rgba(122, 72, 36, ${alpha * 0.4})`);
+    paint.addColorStop(1, "rgba(122, 72, 36, 0)");
+    ctx.fillStyle = paint;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  blot(118, 128, 74, 0.78);
+  blot(176, 156, 26, 0.62);
+  blot(86, 176, 16, 0.55);
+  blot(154, 92, 12, 0.48);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 function dress() {
+  if (!viewOk) return;
   const old = furniture.getObjectByName("details");
   if (old) furniture.remove(old);
   const g = new THREE.Group();
@@ -426,33 +508,26 @@ function dress() {
   const spot = (furniture.userData.spots || [new THREE.Vector3(0, furniture.userData.top || 0.4, 0)])[0];
   if (!spot) { furniture.add(g); return; }
   if (stain) {
-    const shape = new THREE.Shape();
-    const blot = [[0, 0.01], [0.09, 0.08], [0.16, 0.03], [0.18, -0.05], [0.1, -0.12], [0.02, -0.08], [-0.08, -0.13], [-0.14, -0.04], [-0.11, 0.06], [-0.04, 0.11]];
-    shape.moveTo(blot[0][0], blot[0][1]);
-    blot.forEach(([x, y], index) => { if (index) shape.lineTo(x, y); });
-    shape.closePath();
-    const wide = kind === "mattress" ? 1.35 : kind === "rug" ? 1.15 : 0.9;
+    const wide = kind === "mattress" ? 1.45 : kind === "rug" ? 1.2 : 0.95;
     const blob = new THREE.Mesh(
-      new THREE.ShapeGeometry(shape),
-      new THREE.MeshBasicMaterial({ color: 0xb08958, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })
+      new THREE.PlaneGeometry(0.46, 0.36),
+      new THREE.MeshBasicMaterial({ map: stainMap(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })
     );
     blob.rotation.x = -Math.PI / 2;
-    blob.rotation.z = 0.6;
-    blob.scale.set(wide, wide * 0.72, 1);
+    blob.scale.set(wide, wide * 0.8, 1);
     blob.position.copy(spot);
     g.add(blob);
   }
   if (smell) {
-    const mist = new THREE.MeshBasicMaterial({ color: 0xd7efe4, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
-    for (let i = 0; i < 3; i++) {
-      const points = [];
-      for (let s = 0; s < 8; s++) {
-        points.push(new THREE.Vector3((s - 3.5) * 0.05, Math.sin(s * 0.9 + i) * 0.03 + 0.08 + i * 0.04, (i - 1) * 0.04));
-      }
-      const wave = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 16, 0.012, 5, false), mist);
-      wave.position.copy(spot);
-      wave.userData.wave = i;
-      g.add(wave);
+    for (let i = 0; i < 4; i++) {
+      const puff = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 12, 8),
+        new THREE.MeshBasicMaterial({ color: 0xd7efe4, transparent: true, opacity: 0.35, depthWrite: false })
+      );
+      puff.position.copy(spot);
+      puff.userData.wisp = i;
+      puff.userData.base = spot.clone();
+      g.add(puff);
     }
   }
   furniture.add(g);
@@ -463,6 +538,7 @@ let rotX = 0.22;
 let dragging = false;
 let token = 0;
 function buildFurniture() {
+  if (!viewOk) return;
   const url = FILES[kind][variant];
   const mine = ++token;
   const poster = document.getElementById("poster");
@@ -482,6 +558,7 @@ function buildFurniture() {
   });
 }
 function resize() {
+  if (!viewOk) return;
   const w = stage.clientWidth;
   const h = stage.clientHeight;
   if (!w || !h) return;
@@ -491,41 +568,63 @@ function resize() {
 }
 addEventListener("resize", resize);
 stage.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("button")) return;
+  if (!viewOk || e.target.closest("button")) return;
   dragging = true;
   stage.setPointerCapture(e.pointerId);
 });
 stage.addEventListener("pointerup", () => { dragging = false; });
+stage.addEventListener("pointercancel", () => { dragging = false; });
 stage.addEventListener("pointermove", (e) => {
   if (!dragging) return;
+  if (Math.abs(e.movementX) + Math.abs(e.movementY) > 0) document.getElementById("hint").hidden = true;
   turn += e.movementX * 0.012;
   rotX = Math.max(-0.2, Math.min(0.55, rotX + e.movementY * 0.008));
 });
 function frame() {
+  if (!viewOk) return;
   requestAnimationFrame(frame);
   const still = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sway = !dragging && still ? Math.sin(performance.now() / 1400) * 0.35 : 0;
   const marks = furniture.getObjectByName("details");
   if (marks && still) {
     marks.children.forEach((child) => {
-      if (child.userData.wave == null) return;
-      child.position.y = Math.sin(performance.now() / 700 + child.userData.wave) * 0.03;
-      child.material.opacity = 0.28 + (Math.sin(performance.now() / 900 + child.userData.wave) + 1) * 0.12;
+      if (child.userData.wisp == null) return;
+      const t = ((performance.now() / 1700) + child.userData.wisp * 0.23) % 1;
+      const base = child.userData.base;
+      child.position.set(base.x + Math.sin(child.userData.wisp) * 0.05, base.y + 0.04 + t * 0.46, base.z);
+      child.scale.setScalar(0.55 + t * 1.5);
+      child.material.opacity = 0.5 * (1 - t);
     });
   }
   root.rotation.y = (FACING[kind] || 0) + turn + sway;
   root.rotation.x = rotX;
   renderer.render(scene, camera);
 }
-requestAnimationFrame(frame);
-buildFurniture();
+if (viewOk) {
+  requestAnimationFrame(frame);
+  buildFurniture();
+}
 
-function unit() {
-  const base = CATALOG[kind].variants[variant][1];
-  let price = base * (leather ? 1 + SITE.leather : 1);
-  if (stain) price += SITE.stain;
-  if (smell) price += Math.round(base * SITE.smell / 10) * 10;
+function unitOf(itemKind, itemVariant, itemLeather, itemStain, itemSmell) {
+  const base = CATALOG[itemKind].variants[itemVariant][1];
+  let price = base * (itemLeather ? 1 + SITE.leather : 1);
+  if (itemStain) price += SITE.stain;
+  if (itemSmell) price += Math.round(base * SITE.smell / 10) * 10;
   return price;
+}
+function unit() {
+  return unitOf(kind, variant, leather, stain, smell);
+}
+function lineSum(line) {
+  return unitOf(line.kind, line.variant, line.leather, line.stain, line.smell) * line.qty;
+}
+function lineName(line) {
+  const item = CATALOG[line.kind];
+  const bits = [item.title, item.variants[line.variant][0]];
+  if (line.leather) bits.push("кожа");
+  if (line.stain) bits.push("пятна");
+  if (line.smell) bits.push("запах");
+  return bits.join(", ");
 }
 function paint() {
   const item = CATALOG[kind];
@@ -534,13 +633,15 @@ function paint() {
   if (!leatherOk) leather = false;
   document.getElementById("title").textContent = item.title;
   document.getElementById("dock").innerHTML = Object.entries(CATALOG).map(([id, value]) =>
-    `<button type="button" data-kind="${id}" class="${id === kind ? "on" : ""}">${ICONS[id]}${value.title}</button>`).join("");
+    `<button type="button" data-kind="${id}" aria-pressed="${id === kind}" class="${id === kind ? "on" : ""}">${ICONS[id]}${value.title}</button>`).join("");
   document.getElementById("variants").innerHTML = item.variants.map(([name], i) =>
-    `<button type="button" data-variant="${i}" class="${i === variant ? "on" : ""}">${name}</button>`).join("");
+    `<button type="button" data-variant="${i}" aria-pressed="${i === variant}" class="${i === variant ? "on" : ""}">${name}</button>`).join("");
   document.getElementById("qty").textContent = qty;
-  document.getElementById("leather").classList.toggle("on", leather);
-  document.getElementById("stain").classList.toggle("on", stain);
-  document.getElementById("smell").classList.toggle("on", smell);
+  [["leather", leather], ["stain", stain], ["smell", smell]].forEach(([id, on]) => {
+    const button = document.getElementById(id);
+    button.classList.toggle("on", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   document.getElementById("now").textContent = money(unit() * qty);
   const stageEl = document.getElementById("stage");
   stageEl.classList.toggle("stain", stain);
@@ -559,7 +660,8 @@ document.body.addEventListener("click", (event) => {
   if (t.id === "smell") smell = !smell;
   if (t.dataset.kind && (t.dataset.kind === "mattress" || t.dataset.kind === "rug")) leather = false;
   if (t.id === "minus") qty = Math.max(1, qty - 1);
-  if (t.id === "plus") qty += 1;
+  if (t.id === "plus") qty = Math.min(20, qty + 1);
+  if (t.dataset.slot) { slot = t.dataset.slot; renderSheet(); }
   if (t.dataset.remove != null) {
     cart.splice(Number(t.dataset.remove), 1);
     saveCart();
@@ -575,12 +677,7 @@ let adding = false;
 document.getElementById("add").onclick = () => {
   if (adding) return;
   adding = true;
-  const item = CATALOG[kind];
-  const bits = [item.title, item.variants[variant][0]];
-  if (leather) bits.push("кожа");
-  if (stain) bits.push("пятна");
-  if (smell) bits.push("запах");
-  cart.push({ name: bits.join(", "), qty, sum: unit() * qty });
+  cart.push({ kind, variant, leather, stain, smell, qty });
   saveCart();
   const button = document.getElementById("add");
   button.textContent = "Добавлено";
@@ -598,20 +695,21 @@ function esc(value) {
 }
 function cartSum() {
   const extra = area === "За город" && cart.length ? SITE.outTown : 0;
-  return cart.reduce((s, line) => s + line.sum, 0) + extra;
+  return cart.reduce((s, line) => s + lineSum(line), 0) + extra;
 }
 function renderSheet() {
   document.getElementById("lines").innerHTML = cart.length
-    ? cart.map((line, i) => `<div class="line"><span>${esc(line.name)} × ${esc(line.qty)}</span><span><strong>${esc(money(line.sum))}</strong> <button type="button" data-remove="${i}">Удалить</button></span></div>`).join("")
-    : "<p>В заказе пока пусто. Сначала добавьте мебель.</p>";
+    ? cart.map((line, i) => `<div class="line"><span>${esc(lineName(line))} × ${esc(line.qty)}</span><span><strong>${esc(money(lineSum(line)))}</strong> <button type="button" data-remove="${i}">Удалить</button></span></div>`).join("")
+    : `<p>${esc(SITE.emptyCart)}</p>`;
   document.getElementById("areas").innerHTML = AREAS.map((name) => {
     const label = name === "За город" ? `За город +${SITE.outTown} ₽` : name;
-    return `<button class="chip ${name === area ? "on" : ""}" data-area="${name}" type="button">${label}</button>`;
+    return `<button class="chip ${name === area ? "on" : ""}" data-area="${esc(name)}" type="button" aria-pressed="${name === area}">${esc(label)}</button>`;
   }).join("");
-  const extra = area === "За город" && cart.length ? 700 : 0;
+  document.getElementById("times").innerHTML = SITE.slots.map((name) =>
+    `<button class="chip ${name === slot ? "on" : ""}" data-slot="${esc(name)}" type="button" aria-pressed="${name === slot}">${esc(name)}</button>`).join("");
   const total = document.getElementById("total");
   total.textContent = cart.length
-    ? (extra ? `Итого ${money(cartSum())}. В том числе выезд за город ${SITE.outTown} ₽.` : `Итого ${money(cartSum())}.`)
+    ? (area === "За город" ? `Итого ${money(cartSum())}. В том числе выезд за город ${SITE.outTown} ₽. Время: ${slot}.` : `Итого ${money(cartSum())}. Время: ${slot}.`)
     : "Итого 0 ₽.";
 }
 function isoDate(date) {
@@ -620,20 +718,45 @@ function isoDate(date) {
 }
 function phoneOk(value) {
   const digits = String(value).replace(/\D/g, "");
-  return digits.length >= 11 && (digits[0] === "7" || digits[0] === "8") && digits[1] === "9";
+  return digits.length === 11 && (digits[0] === "7" || digits[0] === "8");
 }
 function addressOk(value) {
   const text = value.trim();
   const letters = (text.match(/[A-Za-zА-Яа-яЁё]/g) || []).length;
-  return text.length >= 8 && letters >= 4 && /\d/.test(text);
+  return text.length >= 5 && letters >= 3 && /\d/.test(text);
 }
 function nameOk(value) {
   return /[A-Za-zА-Яа-яЁё]{2,}/.test(value.trim());
 }
 const call = document.getElementById("call");
 if (SITE.phone) call.href = "tel:" + SITE.phone.replace(/[^\d+]/g, "");
+else call.addEventListener("click", (event) => {
+  event.preventDefault();
+  const note = document.getElementById("callNote");
+  note.hidden = false;
+  note.textContent = SITE.callMissing;
+});
 document.getElementById("headline").textContent = `Химчистка мебели на дому в ${SITE.cityIn}.`;
-document.querySelector(".brand").childNodes[0].textContent = SITE.brand;
+document.getElementById("brandName").textContent = SITE.brand;
+const demoTag = document.getElementById("demoTag");
+demoTag.hidden = !SITE.demo;
+demoTag.textContent = SITE.demoLabel;
+document.getElementById("lead").textContent = SITE.lead;
+SITE.steps.forEach((text, index) => { document.getElementById(`step${index + 1}`).textContent = text; });
+document.getElementById("outTownLine").textContent = `Выезд за город +${SITE.outTown} ₽.`;
+document.getElementById("demoNote").hidden = !SITE.demo;
+document.getElementById("demoNote").textContent = SITE.demo ? SITE.demoSent : "";
+document.getElementById("includedLine").textContent = "Чистка выбранной мебели у вас дома. Пятна и запах входят, только если вы их отметили.";
+document.getElementById("stainLine").textContent = SITE.stainNote;
+document.getElementById("leatherLine").textContent = SITE.leatherNote;
+document.getElementById("dryLine").textContent = SITE.dryNote;
+document.getElementById("payLine").textContent = SITE.payNote;
+document.getElementById("phoneHint").textContent = SITE.phoneHint;
+document.title = `${SITE.brand} — химчистка мебели в ${SITE.cityIn}`;
+const pageDesc = `Химчистка диванов, кресел и матрасов в ${SITE.cityIn}. Цена видна сразу, мастер приезжает домой, оплата на месте.${SITE.demo ? " Демо-версия." : ""}`;
+document.querySelector('meta[name="description"]').setAttribute("content", pageDesc);
+document.querySelector('meta[property="og:title"]').setAttribute("content", `${SITE.brand} — химчистка мебели в ${SITE.cityIn}`);
+document.querySelector('meta[property="og:description"]').setAttribute("content", SITE.lead);
 document.getElementById("hours").textContent = `${SITE.hours}. Дату выбираете в заказе, мастер подтверждает по телефону.`;
 document.getElementById("districts").textContent = `${SITE.districts.join(", ")}. За город дороже на ${SITE.outTown} ₽.`;
 document.getElementById("leatherLabel").textContent = `Кожа +${Math.round(SITE.leather * 100)}%`;
@@ -641,10 +764,26 @@ document.getElementById("stainLabel").textContent = `Пятна +${SITE.stain} �
 document.getElementById("smellLabel").textContent = `Запах +${Math.round(SITE.smell * 100)}%`;
 document.getElementById("contactLine").textContent = SITE.phone
   ? `${SITE.city}. ${SITE.phone}. ${SITE.hours}.`
-  : `${SITE.city}. Телефон появится на кнопке «Позвонить», когда страница станет вашей.`;
+  : `${SITE.city}. ${SITE.callMissing}`;
 const when = document.getElementById("when");
 when.min = isoDate(new Date());
 when.value = isoDate(new Date(Date.now() + 86400000));
+function fieldError(id, message) {
+  const input = document.getElementById(id);
+  const err = document.getElementById(id + "Err");
+  if (!message) {
+    input.classList.remove("bad");
+    err.hidden = true;
+    err.textContent = "";
+    return;
+  }
+  input.classList.add("bad");
+  err.hidden = false;
+  err.textContent = message;
+}
+["name", "phone", "address", "when"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", () => fieldError(id, ""));
+});
 document.getElementById("send").onclick = () => {
   const sent = document.getElementById("sent");
   const name = document.getElementById("name").value.trim();
@@ -653,26 +792,39 @@ document.getElementById("send").onclick = () => {
   const day = when.value;
   if (!cart.length) {
     sent.hidden = false;
-    sent.textContent = "Сначала нажмите «Добавить в заказ». Цифра у «Заказ» — это корзина.";
+    sent.textContent = SITE.emptyCart;
     return;
   }
-  if (!nameOk(name) || !phoneOk(phone) || !addressOk(address) || !day || day < when.min) {
-    sent.hidden = false;
-    sent.textContent = "Нужны имя, номер из 11 цифр, улица с номером дома и дата не раньше сегодня.";
+  const nameBad = nameOk(name) ? "" : "Напишите имя.";
+  const phoneBad = phoneOk(phone) ? "" : "Нужен номер из 11 цифр, первая 7 или 8.";
+  const addressBad = addressOk(address) ? "" : "Напишите улицу и номер дома, например Мира 5.";
+  const dateBad = day && day >= when.min ? "" : "Дата не раньше сегодня.";
+  fieldError("name", nameBad);
+  fieldError("phone", phoneBad);
+  fieldError("address", addressBad);
+  fieldError("when", dateBad);
+  if (nameBad || phoneBad || addressBad || dateBad) {
+    sent.hidden = true;
     return;
   }
   sent.hidden = false;
-  sent.textContent = SITE.demo ? "Это демо, заявка никуда не отправляется." : `Заявка собрана. Итого ${money(cartSum())}.`;
+  sent.textContent = SITE.demo ? SITE.demoSent : "Заявка не отправлена: приём заявок ещё не подключён.";
 };
-localStorage.removeItem("svezho-jobs");
-localStorage.removeItem("svezho-master");
-localStorage.removeItem("svezho-client");
+storageRemove("svezho-jobs");
+storageRemove("svezho-master");
+storageRemove("svezho-client");
+function closeSheet() {
+  document.getElementById("sheet").classList.remove("open");
+  document.body.style.overflow = "";
+}
 document.getElementById("open").onclick = () => {
   renderSheet();
   document.getElementById("sheet").classList.add("open");
+  document.body.style.overflow = "hidden";
 };
-document.getElementById("close").onclick = () => document.getElementById("sheet").classList.remove("open");
-document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") e.currentTarget.classList.remove("open"); };
+document.getElementById("close").onclick = closeSheet;
+document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") closeSheet(); };
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeSheet(); });
 resize();
 paint();
 

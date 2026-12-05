@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#12161c" />
+<title>свежо — химчистка мебели</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #090c10;
+    --card: #141a21;
+    --ink: #f6f3ee;
+    --muted: #a7b0bb;
+    --line: rgba(246,243,238,.12);
+    --paper: #f3ead7;
+    --ink-on: #14120e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  .app { width: min(440px, 100%); margin: 0 auto; padding: 18px 16px 124px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 6; }
+  .brand { font-weight: 800; letter-spacing: .14em; font-size: 15px; text-transform: lowercase; }
+  .brand small { display: block; margin-top: 2px; letter-spacing: .08em; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .gear, .order-btn {
+    min-height: 44px; display: flex; align-items: center; gap: 8px;
+    border-radius: 999px; padding: 0 14px; font-weight: 700;
+  }
+  .gear { width: 44px; padding: 0; border-radius: 14px; background: #1d252e; color: var(--muted); display: grid; place-items: center; }
+  .order-btn { background: #1d252e; }
+  .badge { background: var(--paper); color: var(--ink-on); min-width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; }
+  h1 { font-size: 34px; line-height: 1; letter-spacing: -.04em; margin: 18px 0 6px; font-weight: 800; }
+  .lead { margin: 0 0 14px; color: var(--muted); font-size: 16px; }
+  .stage {
+    position: relative; height: min(58vh, 520px); min-height: 380px; border-radius: 32px; overflow: hidden;
+    background:
+      radial-gradient(70% 45% at 50% 78%, rgba(243,234,215,.16), transparent 60%),
+      radial-gradient(90% 70% at 50% 20%, #3a4654 0%, #1a222b 46%, #10151b 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+    transition: background .25s ease;
+  }
+  .stage.stain {
+    background:
+      radial-gradient(70% 45% at 50% 78%, rgba(232, 196, 120, .3), transparent 62%),
+      radial-gradient(90% 70% at 50% 20%, #4a4030 0%, #1c1812 48%, #10151b 100%);
+  }
+  .stage.smell {
+    background:
+      radial-gradient(70% 45% at 50% 78%, rgba(156, 191, 134, .24), transparent 62%),
+      radial-gradient(90% 70% at 50% 20%, #314038 0%, #141c18 48%, #10151b 100%);
+  }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .hint { position: absolute; left: 16px; right: 16px; bottom: 14px; text-align: center; color: rgba(246,243,238,.78); font-size: 13px; pointer-events: none; }
+  .dock { display: flex; gap: 6px; margin-top: 12px; }
+  .dock button { flex: 1; min-height: 64px; border-radius: 18px; padding: 8px 2px; color: #d7ddd6; font-size: 12px; font-weight: 700; background: #12181f; }
+  .dock button.on { background: var(--paper); color: var(--ink-on); }
+  .dock svg { display: block; margin: 0 auto 4px; }
+  .panel { margin-top: 12px; background: var(--card); border-radius: 28px; padding: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+  .panel h2 { margin: 0 0 12px; font-size: 28px; letter-spacing: -.03em; }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; min-height: 48px; border-radius: 14px; padding: 10px 6px; font-weight: 700; color: var(--ink); background: #0e1318; }
+  .seg button.on { background: var(--paper); color: var(--ink-on); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-weight: 650; }
+  .switch { width: 52px; height: 32px; border-radius: 999px; background: #2a333d; position: relative; flex: none; }
+  .switch.on { background: #8f7340; }
+  .switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: white; transition: transform .18s ease; }
+  .switch.on i { transform: translateX(20px); }
+  .step { display: flex; align-items: center; gap: 12px; }
+  .step button { width: 44px; height: 44px; border-radius: 14px; background: #0e1318; font-size: 22px; }
+  .bar {
+    position: fixed; inset: auto 0 0 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(9,12,16,.92); backdrop-filter: blur(16px); border-top: 1px solid var(--line);
+  }
+  .bar-in { width: min(440px, 100%); margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+  .sum small { display: block; color: var(--muted); font-size: 12px; }
+  .sum strong { font-size: 26px; letter-spacing: -.03em; }
+  .add { flex: 1; min-height: 52px; background: var(--paper); color: var(--ink-on); border-radius: 16px; padding: 14px; font-weight: 800; }
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.62); display: none; align-items: flex-end; z-index: 8; }
+  .sheet.open { display: flex; }
+  .sheet-card {
+    width: min(440px, 100%); margin: 0 auto; background: #141a21; border-radius: 28px 28px 0 0;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow: auto;
+  }
+  .line { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .job { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .job p { margin: 4px 0; color: var(--muted); font-size: 14px; }
+  .job strong { font-size: 18px; }
+  .job .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .job .actions button { min-height: 44px; border-radius: 14px; padding: 10px 14px; font-weight: 800; background: #0e1318; }
+  .job .actions button.yes { background: var(--paper); color: var(--ink-on); }
+  label { display: block; margin-top: 12px; color: var(--muted); font-size: 13px; font-weight: 700; }
+  input, select {
+    width: 100%; margin-top: 6px; background: #0e1318; border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px; font-size: 16px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { min-height: 44px; background: #0e1318; border-radius: 999px; padding: 8px 14px; font-weight: 700; }
+  .chip.on { background: var(--paper); color: var(--ink-on); }
+  .go { width: 100%; min-height: 52px; margin-top: 14px; background: var(--paper); color: var(--ink-on); border-radius: 16px; padding: 15px; font-weight: 800; }
+  .err { position: absolute; left: 16px; right: 16px; top: 16px; color: #ffd0d0; font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) {
+    .switch i { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">свежо<small>демо-версия</small></div>
+      <div style="display:flex;gap:8px">
+        <button class="gear" id="gear" type="button" aria-label="Вход для мастера"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.2v2.2M12 18.6v2.2M4.7 6.1l1.6 1.6M17.7 16.3l1.6 1.6M3.2 12h2.2M18.6 12h2.2M4.7 17.9l1.6-1.6M17.7 7.7l1.6-1.6"/></svg></button>
+        <button class="order-btn" id="open" type="button">Заказ <span class="badge" id="count">0</span></button>
+      </div>
+    </header>
+    <div id="shop">
+    <h1>Мебель снова выглядит новой.</h1>
+    <p class="lead">Выберите вещь. Цена появится сразу.</p>
+    <div class="stage" id="stage">
+      <div class="hint">Потяните, чтобы повернуть</div>
+      <div class="err" id="err" hidden></div>
+    </div>
+    <div class="dock" id="dock"></div>
+    <section class="panel">
+      <h2 id="title">Диван</h2>
+      <div class="seg" id="variants"></div>
+      <div class="row" id="leatherRow"><span>Кожа</span><button class="switch" id="leather" type="button" aria-label="Кожа"><i></i></button></div>
+      <div class="row"><span>Сильные пятна</span><button class="switch" id="stain" type="button"><i></i></button></div>
+      <div class="row"><span>Запах, +30%</span><button class="switch" id="smell" type="button"><i></i></button></div>
+      <div class="row">
+        <span>Количество</span>
+        <div class="step">
+          <button type="button" id="minus">−</button>
+          <strong id="qty">1</strong>
+          <button type="button" id="plus">+</button>
+        </div>
+      </div>
+    </section>
+    </div>
+    <section class="panel" id="cabinet" hidden>
+      <div class="row" style="margin-top:0"><h2 style="margin:0">Кабинет мастера</h2><button id="leave" type="button">Выйти</button></div>
+      <p class="lead">Новая заявка, потом «Принять», «Выехал», «Оплачено». Деньги клиент отдаёт мастеру сам, здесь только отметка.</p>
+      <p class="lead" id="jobs-empty">Пока пусто. Клиент оформляет заказ, и он появляется здесь.</p>
+      <div id="jobs"></div>
+    </section>
+  </div>
+  <div class="bar" id="bar">
+    <div class="bar-in">
+      <div class="sum"><small>Предварительно</small><strong id="now">0 ₽</strong></div>
+      <button class="add" id="add" type="button">Добавить в заказ</button>
+    </div>
+  </div>
+  <div class="sheet" id="sheet">
+    <div class="sheet-card">
+      <div class="row" style="margin-top:0"><h2 style="margin:0">Заказ</h2><button id="close" type="button">Закрыть</button></div>
+      <div id="lines"></div>
+      <div class="chips" id="areas"></div>
+      <label>Улица и дом<input id="address" placeholder="Например, Московское шоссе, 12" /></label>
+      <label>Дата<input id="when" type="date" /></label>
+      <label>Имя<input id="name" placeholder="Как к вам обращаться" /></label>
+      <label>Телефон<input id="phone" type="tel" placeholder="+7" /></label>
+      <p class="lead" id="sent" hidden>Заявка ушла мастеру. Он отметит: принята, выехал, оплачено.</p>
+      <button class="go" id="send" type="button">Оформить заказ</button>
+    </div>
+  </div>
+  <div class="sheet" id="gate">
+    <div class="sheet-card">
+      <div class="row" style="margin-top:0"><h2 style="margin:0">Вход мастера</h2><button id="gateClose" type="button">Закрыть</button></div>
+      <p class="lead" id="gateLead">Клиенту сюда не нужно.</p>
+      <label>Почта<input id="masterMail" type="email" autocomplete="username" placeholder="name@mail.ru" /></label>
+      <label>Пароль<input id="masterPass" type="password" autocomplete="current-password" placeholder="Пароль" /></label>
+      <p class="lead" id="gateErr" hidden></p>
+      <button class="go" id="gateGo" type="button">Войти</button>
+    </div>
+  </div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const CATALOG = {
+  sofa: {
+    title: "Диван",
+    line: "Пятна уйдут. Форма останется.",
+    variants: [["2 места", 2000, 2], ["3 места", 2500, 3], ["Угловой", 3500, 3]]
+  },
+  chair: {
+    title: "Кресло",
+    line: "Сядете в чистое.",
+    variants: [["Обычное", 1000, 1], ["Раскладное", 1400, 1]]
+  },
+  mattress: {
+    title: "Матрас",
+    line: "Сон начинается с чистой ткани.",
+    variants: [["Односпальный", 2000, 1], ["Двуспальный", 2500, 2]]
+  },
+  stool: {
+    title: "Стул",
+    line: "На мне сидят чаще, чем кажется.",
+    variants: [["Мягкий", 400, 1], ["Со спинкой", 500, 1]]
+  },
+  rug: {
+    title: "Ковёр",
+    line: "Пол тоже бывает свежим.",
+    variants: [["до 4 м²", 1500, 1], ["до 8 м²", 2500, 2]]
+  }
+};
+const AREAS = ["Московский", "Советский", "Октябрьский", "Железнодорожный", "За город"];
+const money = (n) => new Intl.NumberFormat("ru-RU").format(Math.round(n)) + " ₽";
+const ICONS = {
+  sofa: '<svg width="22" height="14" viewBox="0 0 22 14"><path fill="currentColor" d="M3 6V3.5A1.5 1.5 0 0 1 4.5 2h13A1.5 1.5 0 0 1 19 3.5V6h1.2A1.8 1.8 0 0 1 22 7.8V12H0V7.8A1.8 1.8 0 0 1 1.8 6H3Zm2 5.2a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6Zm12 0a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6Z"/></svg>',
+  chair: '<svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 7V2.8A1.8 1.8 0 0 1 4.8 1h6.4A1.8 1.8 0 0 1 13 2.8V7h1.1A1.9 1.9 0 0 1 16 8.9V14h-2.2v-2H2.2v2H0V8.9A1.9 1.9 0 0 1 1.9 7H3Z"/></svg>',
+  mattress: '<svg width="22" height="12" viewBox="0 0 22 12"><rect x="1" y="2" width="20" height="8" rx="3" fill="currentColor"/></svg>',
+  stool: '<svg width="14" height="16" viewBox="0 0 14 16"><path fill="currentColor" d="M1 2.5A1.5 1.5 0 0 1 2.5 1h9A1.5 1.5 0 0 1 13 2.5V5H1V2.5ZM3 7h1.6v8H3V7Zm6.4 0H11v8H9.4V7Z"/></svg>',
+  rug: '<svg width="20" height="14" viewBox="0 0 20 14"><rect x="1" y="2" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+};
+
+let kind = "sofa";
+let variant = 1;
+let qty = 1;
+let leather = false;
+let stain = false;
+let smell = false;
+let area = "Московский";
+let cart = [];
+const hands = [];
+
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(stage.clientWidth, stage.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, stage.clientWidth / stage.clientHeight, 0.1, 40);
+camera.position.set(0, 1.08, 4.6);
+camera.lookAt(0, 0.48, 0);
+const root = new THREE.Group();
+scene.add(root);
+scene.add(new THREE.AmbientLight(0xf2f6ff, 0.85));
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(2.4, 4.2, 3.2);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x9eb6ff, 0.9);
+rim.position.set(-3, 2, -2);
+scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.ShadowMaterial({ opacity: 0.38 }));
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.02;
+floor.receiveShadow = true;
+scene.add(floor);
+
+function mat(color, rough = 0.78) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
+}
+function soft(w, h, d, material) {
+  const radius = Math.max(0.03, Math.min(w, h, d) * 0.28);
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w * 2, h * 2, d * 2, 4, radius), material);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+function box(w, h, d, material, radius) {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, radius), material);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+function face(parent, x, y, z, scale = 1) {
+  const g = new THREE.Group();
+  const white = mat(0xfffdf8, 0.25);
+  const dark = mat(0x1b1b1b, 0.35);
+  [-0.075, 0.075].forEach((dx) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055 * scale, 20, 16), white);
+    eye.position.set(dx * scale, 0, 0);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.024 * scale, 14, 12), dark);
+    pupil.position.set(dx * scale, -0.004 * scale, 0.04 * scale);
+    g.add(eye, pupil);
+  });
+  g.position.set(x, y, z);
+  parent.add(g);
+}
+function hand(parent, x, y, z, side) {
+  const g = new THREE.Group();
+  const skin = mat(0xf6f3ee, 0.55);
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 16), skin);
+  palm.scale.set(1.1, 0.85, 0.45);
+  g.add(palm);
+  [-0.05, 0, 0.05].forEach((dx) => {
+    const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.06, 4, 8), skin);
+    finger.position.set(dx, 0.08, 0);
+    g.add(finger);
+  });
+  g.position.set(x, y, z);
+  g.userData.side = side;
+  g.userData.baseY = y;
+  parent.add(g);
+  hands.push(g);
+}
+function legs(parent, points, y, h) {
+  const wood = mat(0x241c16, 0.45);
+  points.forEach(([x, z]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, h, 14), wood);
+    leg.position.set(x, y, z);
+    leg.castShadow = true;
+    parent.add(leg);
+  });
+}
+function clothColor() {
+  return mat(leather ? 0xe6d3b4 : 0xd7e0ea, 0.62);
+}
+function sofa(seats, corner) {
+  const g = new THREE.Group();
+  const cloth = clothColor();
+  const deep = mat(leather ? 0xd9c4a2 : 0xc5d0dc, 0.7);
+  const width = 0.58 * seats;
+  const base = box(width + 0.28, 0.16, 0.78, deep, 0.08);
+  base.position.y = 0.28;
+  g.add(base);
+  for (let i = 0; i < seats; i++) {
+    const x = -width / 2 + width / seats * (i + 0.5);
+    const cushion = soft(width / seats * 0.42, 0.11, 0.28, cloth);
+    cushion.position.set(x, 0.42, 0.04);
+    const back = soft(width / seats * 0.4, 0.22, 0.12, cloth);
+    back.position.set(x, 0.66, -0.26);
+    g.add(cushion, back);
+  }
+  [-1, 1].forEach((side) => {
+    const arm = soft(0.11, 0.16, 0.32, deep);
+    arm.position.set(side * (width / 2 + 0.08), 0.48, 0.02);
+    g.add(arm);
+    hand(g, side * (width / 2 + 0.28), 0.62, 0.18, side);
+  });
+  face(g, 0, 0.72, -0.14);
+  legs(g, [[-width / 2, 0.22], [width / 2, 0.22], [-width / 2, -0.22], [width / 2, -0.22]], 0.1, 0.28);
+  if (corner) {
+    const seat2 = box(0.72, 0.14, 0.7, cloth, 0.05);
+    seat2.position.set(width / 2 + 0.02, 0.4, 0.62);
+    const back2 = box(0.16, 0.42, 0.7, deep, 0.05);
+    back2.position.set(width / 2 + 0.38, 0.58, 0.62);
+    const cushion2 = box(0.62, 0.1, 0.52, cloth, 0.05);
+    cushion2.position.set(width / 2 + 0.02, 0.5, 0.62);
+    g.add(seat2, back2, cushion2);
+  }
+  return g;
+}
+function chair() {
+  const g = new THREE.Group();
+  const cloth = clothColor();
+  const deep = mat(leather ? 0xd9c4a2 : 0xc5d0dc, 0.7);
+  const base = box(0.78, 0.16, 0.78, deep, 0.08);
+  base.position.y = 0.3;
+  const seat = soft(0.28, 0.12, 0.28, cloth);
+  seat.position.set(0, 0.46, 0.04);
+  const back = soft(0.3, 0.28, 0.14, cloth);
+  back.position.set(0, 0.78, -0.24);
+  [-1, 1].forEach((side) => {
+    const arm = soft(0.1, 0.14, 0.28, deep);
+    arm.position.set(side * 0.38, 0.52, 0.02);
+    g.add(arm);
+    hand(g, side * 0.58, 0.66, 0.2, side);
+  });
+  face(g, 0, 0.84, -0.1, 1.05);
+  legs(g, [[-0.24, 0.22], [0.24, 0.22], [-0.24, -0.22], [0.24, -0.22]], 0.12, 0.3);
+  g.add(base, seat, back);
+  return g;
+}
+function mattress(wide) {
+  const g = new THREE.Group();
+  const cloth = clothColor();
+  const w = wide ? 0.85 : 0.55;
+  const body = box(w * 2, 0.28, 1.05, cloth, 0.12);
+  body.position.y = 0.32;
+  const top = soft(w * 0.85, 0.08, 0.42, cloth);
+  top.position.y = 0.48;
+  face(g, 0, 0.5, 0.48, wide ? 1.2 : 1);
+  g.add(body, top);
+  g.position.y = 0.08;
+  return g;
+}
+function stool(back) {
+  const g = new THREE.Group();
+  const cloth = clothColor();
+  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.1, 32), cloth);
+  seat.position.y = 0.48;
+  seat.castShadow = true;
+  g.add(seat);
+  const rest = box(0.46, back ? 0.62 : 0.4, 0.08, cloth, 0.04);
+  rest.position.set(0, back ? 0.9 : 0.74, -0.2);
+  g.add(rest);
+  face(g, 0, back ? 0.95 : 0.78, -0.12, 0.75);
+  legs(g, [[-0.16, 0.16], [0.16, 0.16], [-0.16, -0.16], [0.16, -0.16]], 0.22, 0.42);
+  return g;
+}
+function rug(wide) {
+  const g = new THREE.Group();
+  const cloth = clothColor();
+  const w = wide ? 1.7 : 1.2;
+  const body = box(w, 0.08, w * 0.72, cloth, 0.03);
+  body.position.y = 0.16;
+  const border = box(w + 0.08, 0.05, w * 0.72 + 0.08, mat(leather ? 0xc9b48f : 0xb7c6d4, 0.8), 0.03);
+  border.position.y = 0.12;
+  face(g, 0, 0.28, w * 0.22, 0.9);
+  g.add(border, body);
+  return g;
+}
+
+const FILES = {
+  sofa: ["models/sofa2.glb?v=8", "models/sofa3.glb?v=8", "models/sofaL.glb?v=13"],
+  chair: ["models/armchair.glb?v=14", "models/folding.glb?v=8"],
+  mattress: ["models/mattress1.glb?v=8", "models/mattress2.glb?v=8"],
+  stool: ["models/chair.glb?v=11", "models/chair_arms.glb?v=12"],
+  rug: ["models/rug.glb?v=8", "models/rug_big.glb?v=8"]
+};
+const loader = new GLTFLoader();
+const cache = new Map();
+function loadGLB(url) {
+  if (cache.has(url)) return Promise.resolve(cache.get(url).clone(true));
+  return new Promise((resolve, reject) => {
+    loader.load(url, (gltf) => { cache.set(url, gltf.scene); resolve(gltf.scene.clone(true)); }, undefined, reject);
+  });
+}
+function fit(obj) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  obj.position.sub(center);
+  obj.traverse((node) => {
+    if (!node.isMesh || !node.material) return;
+    const list = Array.isArray(node.material) ? node.material : [node.material];
+    const next = list.map((material) => {
+      const copy = material.clone();
+      if (leather && copy.color) {
+        copy.color.lerp(new THREE.Color("#c4a574"), 0.55);
+        copy.roughness = 0.42;
+      }
+      return copy;
+    });
+    node.material = next.length > 1 ? next : next[0];
+  });
+  const footprint = Math.max(size.x, size.z, 0.001);
+  const target = { sofa: 1.52, chair: 1.05, mattress: 1.55, stool: 0.95, rug: 1.55 }[kind] || 1.45;
+  const heightCap = { sofa: 1.2, chair: 1.02, mattress: 0.62, stool: 1.25, rug: 0.28 }[kind] || 1.1;
+  let scale = target / footprint;
+  if (size.y * scale > heightCap) scale = heightCap / size.y;
+  const wrap = new THREE.Group();
+  wrap.add(obj);
+  wrap.scale.setScalar(scale);
+  wrap.position.y = (size.y * scale) / 2;
+  wrap.userData.top = size.y / 2;
+  wrap.userData.spots = seatSpots(obj);
+  return wrap;
+}
+function seatSpots(obj) {
+  obj.updateWorldMatrix(true, true);
+  const box = new THREE.Box3().setFromObject(obj);
+  const height = Math.max(box.max.y - box.min.y, 0.001);
+  const meshes = [];
+  obj.traverse((node) => { if (node.isMesh) meshes.push(node); });
+  const low = kind === "rug" ? 0.35 : 0.22;
+  const high = kind === "rug" || kind === "mattress" ? 0.96 : 0.72;
+  const ray = new THREE.Raycaster();
+  const found = [];
+  const steps = 8;
+  for (let ix = 0; ix < steps; ix++) {
+    for (let iz = 0; iz < steps; iz++) {
+      const x = THREE.MathUtils.lerp(box.min.x, box.max.x, (ix + 0.5) / steps);
+      const z = THREE.MathUtils.lerp(box.min.z, box.max.z, (iz + 0.5) / steps);
+      ray.set(new THREE.Vector3(x, box.max.y + 0.5, z), new THREE.Vector3(0, -1, 0));
+      const hit = ray.intersectObjects(meshes, false)[0];
+      if (!hit) continue;
+      const name = (hit.object.name || "").toLowerCase();
+      if (/back|arm|leg|pillow|pipe|button|tuft|sphere/.test(name)) continue;
+      const span = new THREE.Box3().setFromObject(hit.object).getSize(new THREE.Vector3());
+      if (Math.max(span.x, span.y, span.z) < 0.22) continue;
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      if (normal.y < 0.72) continue;
+      const t = (hit.point.y - box.min.y) / height;
+      if (t < low || t > high) continue;
+      const local = obj.worldToLocal(hit.point.clone());
+      local.add(obj.position);
+      local.y += kind === "mattress" ? 0.028 : 0.008;
+      found.push({ local, x: hit.point.x, z: hit.point.z });
+    }
+  }
+  if (!found.length) {
+    const mid = obj.worldToLocal(new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y - height * 0.08, (box.min.z + box.max.z) / 2));
+    mid.add(obj.position);
+    return [mid];
+  }
+  const cx = found.reduce((sum, point) => sum + point.x, 0) / found.length;
+  const cz = found.reduce((sum, point) => sum + point.z, 0) / found.length;
+  found.forEach((point) => { point.d = Math.hypot(point.x - cx, point.z - cz); });
+  found.sort((a, b) => a.d - b.d);
+  const pick = kind === "sofa" && variant === 2 ? found[Math.min(found.length - 1, Math.floor(found.length * 0.55))] : found[0];
+  return [pick.local];
+}
+function dress() {
+  const old = furniture.getObjectByName("details");
+  if (old) furniture.remove(old);
+  const g = new THREE.Group();
+  g.name = "details";
+  const spot = (furniture.userData.spots || [new THREE.Vector3(0, furniture.userData.top || 0.4, 0)])[0];
+  if (!spot) { furniture.add(g); return; }
+  if (stain) {
+    const shape = new THREE.Shape();
+    const ring = [[0.0, 0.02], [0.07, 0.06], [0.13, 0.02], [0.1, -0.03], [0.04, -0.09], [-0.04, -0.07], [-0.1, -0.01], [-0.06, 0.05], [-0.01, 0.09]];
+    shape.moveTo(ring[0][0], ring[0][1]);
+    ring.forEach(([x, y], index) => { if (index) shape.lineTo(x, y); });
+    shape.closePath();
+    const wide = kind === "mattress" ? 1.55 : kind === "rug" ? 1.25 : 0.85;
+    const blob = new THREE.Mesh(
+      new THREE.ShapeGeometry(shape),
+      new THREE.MeshBasicMaterial({ color: 0xf4e7b0, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })
+    );
+    blob.rotation.x = -Math.PI / 2;
+    blob.rotation.z = 0.6;
+    blob.scale.set(wide, wide * 0.72, 1);
+    blob.position.copy(spot);
+    g.add(blob);
+  }
+  if (smell) {
+    const green = new THREE.MeshBasicMaterial({ color: 0x8fb56f, transparent: true, opacity: 0.7, depthWrite: false });
+    for (let i = 0; i < 5; i++) {
+      const stack = 2 + (i % 2);
+      const ang = (i / 5) * Math.PI * 2;
+      for (let k = 0; k < stack; k++) {
+        const puff = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.04), green);
+        puff.position.set(spot.x + Math.cos(ang) * 0.05, spot.y + 0.1 + k * 0.04, spot.z + Math.sin(ang) * 0.04);
+        puff.userData.wisp = i + k * 0.2;
+        puff.userData.baseY = puff.position.y;
+        g.add(puff);
+      }
+    }
+  }
+  furniture.add(g);
+}
+let furniture = new THREE.Group();
+let rotY = 0.5;
+let rotX = 0.15;
+let dragging = false;
+let resumeAt = 0;
+let token = 0;
+function buildFurniture() {
+  const url = FILES[kind][variant];
+  const mine = ++token;
+  loadGLB(url).then((scene) => {
+    if (mine !== token) return;
+    root.remove(furniture);
+    furniture = fit(scene);
+    root.add(furniture);
+    dress();
+  }).catch((error) => {
+    document.getElementById("err").hidden = false;
+    document.getElementById("err").textContent = "Модель не открылась: " + url;
+    console.error(error);
+  });
+}
+function resize() {
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  if (!w || !h) return;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+addEventListener("resize", resize);
+stage.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button")) return;
+  dragging = true;
+  resumeAt = performance.now() + 5000;
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener("pointerup", () => { dragging = false; resumeAt = performance.now() + 5000; });
+stage.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  rotY += e.movementX * 0.012;
+  rotX = Math.max(-0.35, Math.min(0.7, rotX + e.movementY * 0.008));
+});
+function frame() {
+  requestAnimationFrame(frame);
+  const still = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!dragging && still && performance.now() > resumeAt) rotY += 0.004;
+  const marks = furniture.getObjectByName("details");
+  if (marks && still) {
+    marks.children.forEach((child) => {
+      if (child.userData.wisp == null) return;
+      const t = performance.now() / 700 + child.userData.wisp;
+      child.position.y = child.userData.baseY + Math.sin(t) * 0.04;
+      child.material.opacity = 0.22 + (Math.sin(t) + 1) * 0.12;
+    });
+  }
+  root.rotation.y = rotY;
+  root.rotation.x = rotX;
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+buildFurniture();
+
+function unit() {
+  const base = CATALOG[kind].variants[variant][1];
+  let price = base * (leather ? 1.3 : 1);
+  if (stain) price += 300;
+  if (smell) price += Math.round(base * 0.3 / 10) * 10;
+  return price;
+}
+function paint() {
+  const item = CATALOG[kind];
+  const leatherOk = kind === "sofa" || kind === "chair" || kind === "stool";
+  document.getElementById("leatherRow").hidden = !leatherOk;
+  if (!leatherOk) leather = false;
+  document.getElementById("title").textContent = item.title;
+  document.getElementById("dock").innerHTML = Object.entries(CATALOG).map(([id, value]) =>
+    `<button type="button" data-kind="${id}" class="${id === kind ? "on" : ""}">${ICONS[id]}${value.title}</button>`).join("");
+  document.getElementById("variants").innerHTML = item.variants.map(([name], i) =>
+    `<button type="button" data-variant="${i}" class="${i === variant ? "on" : ""}">${name}</button>`).join("");
+  document.getElementById("qty").textContent = qty;
+  document.getElementById("leather").classList.toggle("on", leather);
+  document.getElementById("stain").classList.toggle("on", stain);
+  document.getElementById("smell").classList.toggle("on", smell);
+  document.getElementById("now").textContent = money(unit() * qty);
+  const stageEl = document.getElementById("stage");
+  stageEl.classList.toggle("stain", stain);
+  stageEl.classList.toggle("smell", smell);
+  dress();
+  document.getElementById("count").textContent = cart.reduce((s, line) => s + line.qty, 0);
+}
+document.body.addEventListener("click", (event) => {
+  const t = event.target.closest("button");
+  if (!t) return;
+  let rebuild = false;
+  if (t.dataset.kind && t.dataset.kind !== kind) { kind = t.dataset.kind; variant = 0; rebuild = true; }
+  if (t.dataset.variant != null && Number(t.dataset.variant) !== variant) { variant = Number(t.dataset.variant); rebuild = true; }
+  if (t.id === "leather") { leather = !leather; rebuild = true; }
+  if (t.id === "stain") stain = !stain;
+  if (t.id === "smell") smell = !smell;
+  if (t.dataset.kind && (t.dataset.kind === "mattress" || t.dataset.kind === "rug")) leather = false;
+  if (t.id === "minus") qty = Math.max(1, qty - 1);
+  if (t.id === "plus") qty += 1;
+  if (t.dataset.remove != null) {
+    cart.splice(Number(t.dataset.remove), 1);
+    paint();
+    renderSheet();
+    return;
+  }
+  if (t.dataset.drop != null) {
+    const drop = Number(t.dataset.drop);
+    if (Number.isInteger(drop) && jobs[drop]) jobs.splice(drop, 1);
+    saveJobs();
+    renderJobs();
+    return;
+  }
+  if (t.dataset.ok != null) {
+    const job = jobs[Number(t.dataset.ok)];
+    const next = { "новая": "принята", "принята": "выехал", "выехал": "оплачена" }[job && job.status];
+    if (job && next) job.status = next;
+    saveJobs();
+    renderJobs();
+    return;
+  }
+  if (rebuild) buildFurniture();
+  if (t.dataset.kind || t.dataset.variant != null || ["leather", "stain", "smell", "minus", "plus"].includes(t.id)) paint();
+  if (t.dataset.area) { area = t.dataset.area; renderSheet(); }
+});
+let adding = false;
+document.getElementById("add").onclick = () => {
+  if (adding) return;
+  adding = true;
+  const item = CATALOG[kind];
+  const bits = [item.title, item.variants[variant][0]];
+  if (leather) bits.push("кожа");
+  if (stain) bits.push("пятна");
+  if (smell) bits.push("запах");
+  cart.push({ name: bits.join(", "), qty, sum: unit() * qty });
+  const button = document.getElementById("add");
+  button.textContent = "Добавлено";
+  paint();
+  setTimeout(() => { button.textContent = "Добавить в заказ"; adding = false; }, 600);
+};
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+}
+function loadJobs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("svezho-jobs") || "[]");
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((job) => job && typeof job === "object").map((job) => ({
+      name: String(job.name ?? ""),
+      phone: String(job.phone ?? ""),
+      address: String(job.address ?? ""),
+      when: String(job.when ?? ""),
+      area: String(job.area ?? ""),
+      lines: String(job.lines ?? ""),
+      sum: Number(job.sum) || 0,
+      status: ["принята", "выехал", "оплачена", "подтверждена"].includes(job.status) ? (job.status === "подтверждена" ? "принята" : job.status) : "новая"
+    }));
+  } catch {
+    return [];
+  }
+}
+const jobs = loadJobs();
+const saveJobs = () => localStorage.setItem("svezho-jobs", JSON.stringify(jobs));
+function orderText() {
+  const extra = area === "За город" && cart.length ? 700 : 0;
+  const sum = cart.reduce((s, line) => s + line.sum, 0) + extra;
+  return [
+    "Заявка, свежо, Рязань",
+    cart.map((line) => `${line.name} × ${line.qty} — ${money(line.sum)}`).join("\n") || "Пусто",
+    smell ? "Запах: да" : "Запах: нет",
+    area === "За город" ? "Выезд за город" : `Район: ${area}`,
+    `Сумма примерно: ${money(sum)}`,
+    `Адрес: ${document.getElementById("address").value || "—"}`,
+    `Когда: ${document.getElementById("when").value || "—"}`,
+    `Имя: ${document.getElementById("name").value || "—"}`,
+    `Телефон: ${document.getElementById("phone").value || "—"}`
+  ].join("\n");
+}
+function renderSheet() {
+  document.getElementById("lines").innerHTML = cart.length
+    ? cart.map((line, i) => `<div class="line"><span>${esc(line.name)} × ${esc(line.qty)}</span><span><strong>${esc(money(line.sum))}</strong> <button type="button" data-remove="${i}">Удалить</button></span></div>`).join("")
+    : "<p>В заказе пока пусто. Сначала добавьте мебель.</p>";
+  document.getElementById("areas").innerHTML = AREAS.map((name) =>
+    `<button class="chip ${name === area ? "on" : ""}" data-area="${name}" type="button">${name}</button>`).join("");
+}
+function renderJobs() {
+  const box = document.getElementById("jobs");
+  document.getElementById("jobs-empty").hidden = jobs.length > 0;
+  const label = { "новая": "Принять", "принята": "Выехал", "выехал": "Оплачено" };
+  box.innerHTML = jobs.map((job, i) => `<article class="job"><strong>${esc(job.name)} · ${esc(money(job.sum || 0))}</strong><p>${esc(job.phone)}</p><p>${esc(job.area)} · ${esc(job.address)}</p><p>${esc(job.when)}</p><p>${esc(job.lines)}</p><p>${esc(job.status)}</p><div class="actions">${label[job.status] ? `<button class="yes" type="button" data-ok="${i}">${label[job.status]}</button>` : ""}<button type="button" data-drop="${i}">Удалить</button></div></article>`).join("");
+}
+function showMaster() {
+  document.getElementById("cabinet").hidden = false;
+  document.getElementById("shop").hidden = true;
+  document.getElementById("bar").hidden = true;
+  document.getElementById("sheet").classList.remove("open");
+  document.getElementById("gate").classList.remove("open");
+  renderJobs();
+}
+function showShop() {
+  document.getElementById("cabinet").hidden = true;
+  document.getElementById("shop").hidden = false;
+  document.getElementById("bar").hidden = false;
+  resize();
+}
+document.getElementById("open").onclick = () => { renderSheet(); document.getElementById("sheet").classList.add("open"); };
+document.getElementById("close").onclick = () => document.getElementById("sheet").classList.remove("open");
+document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") e.currentTarget.classList.remove("open"); };
+document.getElementById("gear").onclick = () => {
+  if (!document.getElementById("cabinet").hidden) { showShop(); return; }
+  const known = JSON.parse(localStorage.getItem("svezho-master") || "null");
+  document.getElementById("gateLead").textContent = known
+    ? "Введите почту и пароль мастера."
+    : "Первый вход: почта и пароль сохранятся на этом телефоне. Клиенту сюда не нужно.";
+  document.getElementById("gateErr").hidden = true;
+  document.getElementById("gate").classList.add("open");
+};
+document.getElementById("gateClose").onclick = () => document.getElementById("gate").classList.remove("open");
+document.getElementById("gate").onclick = (e) => { if (e.target.id === "gate") e.currentTarget.classList.remove("open"); };
+document.getElementById("leave").onclick = () => showShop();
+document.getElementById("gateGo").onclick = () => {
+  const mail = document.getElementById("masterMail").value.trim();
+  const pass = document.getElementById("masterPass").value;
+  const err = document.getElementById("gateErr");
+  if (!mail || pass.length < 4) {
+    err.hidden = false;
+    err.textContent = "Нужны почта и пароль, хотя бы 4 знака.";
+    return;
+  }
+  const known = JSON.parse(localStorage.getItem("svezho-master") || "null");
+  if (known && (known.mail !== mail || known.pass !== pass)) {
+    err.hidden = false;
+    err.textContent = "Почта или пароль не сходятся.";
+    return;
+  }
+  if (!known) localStorage.setItem("svezho-master", JSON.stringify({ mail, pass }));
+  err.hidden = true;
+  showMaster();
+};
+document.getElementById("when").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+document.getElementById("send").onclick = () => {
+  if (!cart.length) return;
+  const extra = area === "За город" && cart.length ? 700 : 0;
+  const sum = cart.reduce((s, line) => s + line.sum, 0) + extra;
+  jobs.unshift({
+    name: document.getElementById("name").value || "Без имени",
+    phone: document.getElementById("phone").value || "—",
+    address: document.getElementById("address").value || "—",
+    when: document.getElementById("when").value,
+    area,
+    lines: cart.map((line) => `${line.name} × ${line.qty}`).join(", "),
+    sum,
+    status: "новая"
+  });
+  saveJobs();
+  cart = [];
+  paint();
+  document.getElementById("sent").hidden = false;
+};
+paint();
+</script>
+</body>
+</html>

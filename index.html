@@ -4,7 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#12161c" />
-<title>свежо — химчистка мебели</title>
+<meta name="description" content="Химчистка диванов, кресел и матрасов в Рязани. Цена видна сразу, мастер приезжает домой, оплата на месте. Демо-версия." />
+<meta property="og:title" content="свежо — химчистка мебели в Рязани" />
+<meta property="og:description" content="Выберите мебель и сразу увидьте цену. Мастер приезжает домой, оплата на месте." />
+<meta property="og:image" content="https://nikita456kulakov-dev.github.io/svezho/preview.png" />
+<meta property="og:url" content="https://nikita456kulakov-dev.github.io/svezho/" />
+<meta property="og:type" content="website" />
+<title>свежо — химчистка мебели в Рязани</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
@@ -16,27 +22,28 @@
     --line: rgba(246,243,238,.12);
     --paper: #f3ead7;
     --ink-on: #14120e;
+    --page: min(440px, 100%);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, sans-serif; }
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; border: 0; background: none; }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-  .app { width: min(440px, 100%); margin: 0 auto; padding: 18px 16px 124px; }
+  .app { width: var(--page); margin: 0 auto; padding: 18px 16px 124px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 6; }
   .brand { font-weight: 800; letter-spacing: .14em; font-size: 15px; text-transform: lowercase; }
   .brand small { display: block; margin-top: 2px; letter-spacing: .08em; color: var(--muted); font-size: 12px; font-weight: 700; }
-  .gear, .order-btn {
+  .call, .order-btn {
     min-height: 44px; display: flex; align-items: center; gap: 8px;
-    border-radius: 999px; padding: 0 14px; font-weight: 700;
+    border-radius: 999px; padding: 0 14px; font-weight: 800; text-decoration: none;
   }
-  .gear { width: 44px; padding: 0; border-radius: 14px; background: #1d252e; color: var(--muted); display: grid; place-items: center; }
-  .order-btn { background: #1d252e; }
+  .call { background: var(--paper); color: var(--ink-on); }
+  .order-btn { background: #1d252e; font-weight: 700; }
   .badge { background: var(--paper); color: var(--ink-on); min-width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; }
   h1 { font-size: 34px; line-height: 1; letter-spacing: -.04em; margin: 18px 0 6px; font-weight: 800; }
   .lead { margin: 0 0 14px; color: var(--muted); font-size: 16px; }
   .stage {
-    position: relative; height: min(58vh, 520px); min-height: 380px; border-radius: 32px; overflow: hidden;
+    position: relative; height: 220px; border-radius: 32px; overflow: hidden;
     background:
       radial-gradient(70% 45% at 50% 78%, rgba(243,234,215,.16), transparent 60%),
       radial-gradient(90% 70% at 50% 20%, #3a4654 0%, #1a222b 46%, #10151b 100%);
@@ -75,14 +82,22 @@
     position: fixed; inset: auto 0 0 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     background: rgba(9,12,16,.92); backdrop-filter: blur(16px); border-top: 1px solid var(--line);
   }
-  .bar-in { width: min(440px, 100%); margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+  .bar-in { width: var(--page); margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+  .total { margin: 12px 0 0; font-size: 20px; font-weight: 800; }
+  .steps { margin: 0; padding-left: 18px; }
+  .steps li { margin: 8px 0; line-height: 1.4; }
+  @media (min-width: 900px) {
+    :root { --page: min(1080px, calc(100% - 48px)); }
+    .shop-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: start; }
+    .stage { height: 560px; }
+  }
   .sum small { display: block; color: var(--muted); font-size: 12px; }
   .sum strong { font-size: 26px; letter-spacing: -.03em; }
   .add { flex: 1; min-height: 52px; background: var(--paper); color: var(--ink-on); border-radius: 16px; padding: 14px; font-weight: 800; }
   .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.62); display: none; align-items: flex-end; z-index: 8; }
   .sheet.open { display: flex; }
   .sheet-card {
-    width: min(440px, 100%); margin: 0 auto; background: #141a21; border-radius: 28px 28px 0 0;
+    width: min(560px, 100%); margin: 0 auto; background: #141a21; border-radius: 28px 28px 0 0;
     padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow: auto;
   }
   .line { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -103,6 +118,7 @@
   .chip.on { background: var(--paper); color: var(--ink-on); }
   .go { width: 100%; min-height: 52px; margin-top: 14px; background: var(--paper); color: var(--ink-on); border-radius: 16px; padding: 15px; font-weight: 800; }
   .fine { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  #sent { white-space: pre-line; }
   .why { width: 100%; margin-top: 8px; }
   .err { position: absolute; left: 16px; right: 16px; top: 16px; color: #ffd0d0; font-size: 14px; }
   @media (prefers-reduced-motion: reduce) {
@@ -115,24 +131,26 @@
     <header>
       <div class="brand">свежо<small>демо-версия</small></div>
       <div style="display:flex;gap:8px">
+        <a class="call" id="call" href="#how">Позвонить</a>
         <button class="order-btn" id="open" type="button">Заказ <span class="badge" id="count">0</span></button>
-        <button class="gear" id="gear" type="button" aria-label="Клиент или мастер"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.2v2.2M12 18.6v2.2M4.7 6.1l1.6 1.6M17.7 16.3l1.6 1.6M3.2 12h2.2M18.6 12h2.2M4.7 17.9l1.6-1.6M17.7 7.7l1.6-1.6"/></svg></button>
       </div>
     </header>
     <div id="shop">
     <h1>Мебель снова выглядит новой.</h1>
-    <p class="lead">Выберите вещь. Цена появится сразу.</p>
+    <p class="lead">Выезд по Рязани. Выберите вещь, цена появится сразу.</p>
+    <div class="shop-grid">
     <div class="stage" id="stage">
       <div class="hint">Потяните, чтобы повернуть</div>
       <div class="err" id="err" hidden></div>
     </div>
+    <div>
     <div class="dock" id="dock"></div>
     <section class="panel">
       <h2 id="title">Диван</h2>
       <div class="seg" id="variants"></div>
-      <div class="row" id="leatherRow"><span>Кожа</span><button class="switch" id="leather" type="button" aria-label="Кожа"><i></i></button></div>
-      <div class="row"><span>Сильные пятна</span><button class="switch" id="stain" type="button"><i></i></button></div>
-      <div class="row"><span>Запах, +30%</span><button class="switch" id="smell" type="button"><i></i></button></div>
+      <div class="row" id="leatherRow"><span>Кожа, +30%</span><button class="switch" id="leather" type="button" aria-label="Кожа, плюс 30 процентов"><i></i></button></div>
+      <div class="row"><span>Сильные пятна, +300 ₽</span><button class="switch" id="stain" type="button" aria-label="Сильные пятна, плюс 300 рублей"><i></i></button></div>
+      <div class="row"><span>Запах, +30%</span><button class="switch" id="smell" type="button" aria-label="Запах, плюс 30 процентов"><i></i></button></div>
       <div class="row">
         <span>Количество</span>
         <div class="step">
@@ -143,15 +161,16 @@
       </div>
     </section>
     </div>
-    <section class="panel" id="cabinet" hidden>
-      <div class="row" style="margin-top:0"><h2 id="cabinetTitle" style="margin:0">Заявки</h2><button id="leave" type="button">К странице</button></div>
-      <p class="lead" id="cabinetLead">Заявки, которые оформили клиенты.</p>
-      <div id="clientLookup" hidden>
-        <label>Телефон из заявки<input id="clientPhone" type="tel" placeholder="+7" /></label>
-        <button class="go" id="clientFind" type="button">Показать мои заявки</button>
-      </div>
-      <p class="lead" id="jobs-empty">Пока пусто.</p>
-      <div id="jobs"></div>
+    </div>
+    <section class="panel" id="how">
+      <h2>Как это проходит</h2>
+      <ol class="steps">
+        <li>Выбираете мебель, район и дату. Сумма написана в заказе. Выезд за город считается отдельно: +700 ₽.</li>
+        <li>Звоните по кнопке «Позвонить». Мастер говорит, сможет ли приехать в этот день.</li>
+        <li>Он чистит мебель у вас дома. Платите ему на месте: наличные или перевод на его номер. С карты на сайте ничего не списывается.</li>
+      </ol>
+      <p class="fine">Не обещаем, что уйдёт каждое старое пятно. Мебель сохнет несколько часов.</p>
+      <p class="fine">Это демо-версия. Номер на кнопке «Позвонить» подставляется, когда страница становится вашей, поэтому сейчас звонок никуда не уходит. Имя, телефон и адрес сайт не сохраняет. Фото работ и отзывы не стоят здесь, пока их нет настоящих.</p>
     </section>
   </div>
   <div class="bar" id="bar">
@@ -168,37 +187,20 @@
       <label>Улица и дом<input id="address" placeholder="Например, Московское шоссе, 12" /></label>
       <label>Дата<input id="when" type="date" /></label>
       <label>Имя<input id="name" placeholder="Как к вам обращаться" /></label>
-      <label>Телефон<input id="phone" type="tel" placeholder="+7" /></label>
-      <p class="fine">Входит чистка выбранной мебели у вас дома. Пятна и запах входят, только если вы их отметили. Выезд по району тоже входит.</p>
+      <label>Телефон<input id="phone" type="tel" inputmode="tel" placeholder="+7 900 000-00-00" /></label>
+      <p class="total" id="total"></p>
+      <p class="fine">Входит чистка выбранной мебели у вас дома. Пятна и запах входят, только если вы их отметили.</p>
       <p class="fine">Не обещаем, что уйдёт каждое старое пятно. Мебель сохнет несколько часов.</p>
-      <p class="fine">Оплата на месте, когда мастер уже у вас: наличные или перевод на его номер. С карты на сайте ничего не списывается.</p>
-      <p class="fine">После кнопки заявка видна мастеру на его телефоне. Статус обновится здесь же: принял, отказал или уже выехал.</p>
+      <p class="fine">Оплата на месте: наличные или перевод на номер мастера. Сайт ничего не списывает и не сохраняет имя, телефон и адрес.</p>
       <p class="lead" id="sent" hidden></p>
-      <button class="go" id="send" type="button">Оформить заказ</button>
-    </div>
-  </div>
-  <div class="sheet" id="gate">
-    <div class="sheet-card">
-      <div class="row" style="margin-top:0"><h2 style="margin:0">Кто смотрит</h2><button id="gateClose" type="button">Закрыть</button></div>
-      <div id="who" style="display:flex;gap:8px;margin-top:12px">
-        <button class="go" id="asClient" type="button" style="margin-top:0">Я клиент</button>
-        <button class="go" id="asMaster" type="button" style="margin-top:0">Я мастер</button>
-      </div>
-      <div id="masterForm" hidden>
-        <p class="lead" id="gateLead">Первый раз: почта, телефон и пароль запоминаются на этом телефоне. Заявки открываются здесь.</p>
-        <label>Почта<input id="masterMail" type="email" autocomplete="username" placeholder="name@mail.ru" /></label>
-        <label id="phoneLabel">Телефон<input id="masterPhone" type="tel" placeholder="+7" /></label>
-        <label>Пароль<input id="masterPass" type="password" autocomplete="current-password" placeholder="Не короче 4 знаков" /></label>
-        <p class="lead" id="gateErr" hidden></p>
-        <button class="go" id="gateGo" type="button">Зарегистрироваться</button>
-      </div>
+      <button class="go" id="send" type="button">Показать мастеру по телефону</button>
     </div>
   </div>
 <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
   }
 }
 </script>
@@ -251,18 +253,15 @@ let stain = false;
 let smell = false;
 let area = "Московский";
 let cart = [];
-const hands = [];
-
 const stage = document.getElementById("stage");
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(stage.clientWidth, stage.clientHeight);
+renderer.setSize(stage.clientWidth, Math.max(stage.clientHeight, 1));
 renderer.shadowMap.enabled = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 stage.insertBefore(renderer.domElement, stage.firstChild);
-
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(32, stage.clientWidth / stage.clientHeight, 0.1, 40);
+const camera = new THREE.PerspectiveCamera(32, stage.clientWidth / Math.max(stage.clientHeight, 1), 0.1, 40);
 camera.position.set(0, 1.08, 4.6);
 camera.lookAt(0, 0.48, 0);
 const root = new THREE.Group();
@@ -281,162 +280,6 @@ floor.rotation.x = -Math.PI / 2;
 floor.position.y = -0.02;
 floor.receiveShadow = true;
 scene.add(floor);
-
-function mat(color, rough = 0.78) {
-  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
-}
-function soft(w, h, d, material) {
-  const radius = Math.max(0.03, Math.min(w, h, d) * 0.28);
-  const m = new THREE.Mesh(new RoundedBoxGeometry(w * 2, h * 2, d * 2, 4, radius), material);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
-}
-function box(w, h, d, material, radius) {
-  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, radius), material);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
-}
-function face(parent, x, y, z, scale = 1) {
-  const g = new THREE.Group();
-  const white = mat(0xfffdf8, 0.25);
-  const dark = mat(0x1b1b1b, 0.35);
-  [-0.075, 0.075].forEach((dx) => {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055 * scale, 20, 16), white);
-    eye.position.set(dx * scale, 0, 0);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.024 * scale, 14, 12), dark);
-    pupil.position.set(dx * scale, -0.004 * scale, 0.04 * scale);
-    g.add(eye, pupil);
-  });
-  g.position.set(x, y, z);
-  parent.add(g);
-}
-function hand(parent, x, y, z, side) {
-  const g = new THREE.Group();
-  const skin = mat(0xf6f3ee, 0.55);
-  const palm = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 16), skin);
-  palm.scale.set(1.1, 0.85, 0.45);
-  g.add(palm);
-  [-0.05, 0, 0.05].forEach((dx) => {
-    const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.06, 4, 8), skin);
-    finger.position.set(dx, 0.08, 0);
-    g.add(finger);
-  });
-  g.position.set(x, y, z);
-  g.userData.side = side;
-  g.userData.baseY = y;
-  parent.add(g);
-  hands.push(g);
-}
-function legs(parent, points, y, h) {
-  const wood = mat(0x241c16, 0.45);
-  points.forEach(([x, z]) => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, h, 14), wood);
-    leg.position.set(x, y, z);
-    leg.castShadow = true;
-    parent.add(leg);
-  });
-}
-function clothColor() {
-  return mat(leather ? 0xe6d3b4 : 0xd7e0ea, 0.62);
-}
-function sofa(seats, corner) {
-  const g = new THREE.Group();
-  const cloth = clothColor();
-  const deep = mat(leather ? 0xd9c4a2 : 0xc5d0dc, 0.7);
-  const width = 0.58 * seats;
-  const base = box(width + 0.28, 0.16, 0.78, deep, 0.08);
-  base.position.y = 0.28;
-  g.add(base);
-  for (let i = 0; i < seats; i++) {
-    const x = -width / 2 + width / seats * (i + 0.5);
-    const cushion = soft(width / seats * 0.42, 0.11, 0.28, cloth);
-    cushion.position.set(x, 0.42, 0.04);
-    const back = soft(width / seats * 0.4, 0.22, 0.12, cloth);
-    back.position.set(x, 0.66, -0.26);
-    g.add(cushion, back);
-  }
-  [-1, 1].forEach((side) => {
-    const arm = soft(0.11, 0.16, 0.32, deep);
-    arm.position.set(side * (width / 2 + 0.08), 0.48, 0.02);
-    g.add(arm);
-    hand(g, side * (width / 2 + 0.28), 0.62, 0.18, side);
-  });
-  face(g, 0, 0.72, -0.14);
-  legs(g, [[-width / 2, 0.22], [width / 2, 0.22], [-width / 2, -0.22], [width / 2, -0.22]], 0.1, 0.28);
-  if (corner) {
-    const seat2 = box(0.72, 0.14, 0.7, cloth, 0.05);
-    seat2.position.set(width / 2 + 0.02, 0.4, 0.62);
-    const back2 = box(0.16, 0.42, 0.7, deep, 0.05);
-    back2.position.set(width / 2 + 0.38, 0.58, 0.62);
-    const cushion2 = box(0.62, 0.1, 0.52, cloth, 0.05);
-    cushion2.position.set(width / 2 + 0.02, 0.5, 0.62);
-    g.add(seat2, back2, cushion2);
-  }
-  return g;
-}
-function chair() {
-  const g = new THREE.Group();
-  const cloth = clothColor();
-  const deep = mat(leather ? 0xd9c4a2 : 0xc5d0dc, 0.7);
-  const base = box(0.78, 0.16, 0.78, deep, 0.08);
-  base.position.y = 0.3;
-  const seat = soft(0.28, 0.12, 0.28, cloth);
-  seat.position.set(0, 0.46, 0.04);
-  const back = soft(0.3, 0.28, 0.14, cloth);
-  back.position.set(0, 0.78, -0.24);
-  [-1, 1].forEach((side) => {
-    const arm = soft(0.1, 0.14, 0.28, deep);
-    arm.position.set(side * 0.38, 0.52, 0.02);
-    g.add(arm);
-    hand(g, side * 0.58, 0.66, 0.2, side);
-  });
-  face(g, 0, 0.84, -0.1, 1.05);
-  legs(g, [[-0.24, 0.22], [0.24, 0.22], [-0.24, -0.22], [0.24, -0.22]], 0.12, 0.3);
-  g.add(base, seat, back);
-  return g;
-}
-function mattress(wide) {
-  const g = new THREE.Group();
-  const cloth = clothColor();
-  const w = wide ? 0.85 : 0.55;
-  const body = box(w * 2, 0.28, 1.05, cloth, 0.12);
-  body.position.y = 0.32;
-  const top = soft(w * 0.85, 0.08, 0.42, cloth);
-  top.position.y = 0.48;
-  face(g, 0, 0.5, 0.48, wide ? 1.2 : 1);
-  g.add(body, top);
-  g.position.y = 0.08;
-  return g;
-}
-function stool(back) {
-  const g = new THREE.Group();
-  const cloth = clothColor();
-  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.1, 32), cloth);
-  seat.position.y = 0.48;
-  seat.castShadow = true;
-  g.add(seat);
-  const rest = box(0.46, back ? 0.62 : 0.4, 0.08, cloth, 0.04);
-  rest.position.set(0, back ? 0.9 : 0.74, -0.2);
-  g.add(rest);
-  face(g, 0, back ? 0.95 : 0.78, -0.12, 0.75);
-  legs(g, [[-0.16, 0.16], [0.16, 0.16], [-0.16, -0.16], [0.16, -0.16]], 0.22, 0.42);
-  return g;
-}
-function rug(wide) {
-  const g = new THREE.Group();
-  const cloth = clothColor();
-  const w = wide ? 1.7 : 1.2;
-  const body = box(w, 0.08, w * 0.72, cloth, 0.03);
-  body.position.y = 0.16;
-  const border = box(w + 0.08, 0.05, w * 0.72 + 0.08, mat(leather ? 0xc9b48f : 0xb7c6d4, 0.8), 0.03);
-  border.position.y = 0.12;
-  face(g, 0, 0.28, w * 0.22, 0.9);
-  g.add(border, body);
-  return g;
-}
-
 const FILES = {
   sofa: ["models/sofa2.glb?v=8", "models/sofa3.glb?v=8", "models/sofaL.glb?v=15"],
   chair: ["models/armchair.glb?v=14", "models/folding.glb?v=8"],
@@ -471,7 +314,8 @@ function fit(obj) {
     node.material = next.length > 1 ? next : next[0];
   });
   const footprint = Math.max(size.x, size.z, 0.001);
-  const target = { sofa: 1.52, chair: 1.05, mattress: 1.55, stool: 0.95, rug: 1.55 }[kind] || 1.45;
+  let target = { sofa: 1.52, chair: 1.05, mattress: 1.55, stool: 0.95, rug: variant ? 1.72 : 1.18 }[kind] || 1.45;
+  if (kind === "sofa" && variant === 2) target = 1.02;
   const heightCap = { sofa: 1.2, chair: 1.02, mattress: 0.62, stool: 1.25, rug: 0.28 }[kind] || 1.1;
   let scale = target / footprint;
   if (size.y * scale > heightCap) scale = heightCap / size.y;
@@ -568,7 +412,7 @@ function dress() {
   furniture.add(g);
 }
 let furniture = new THREE.Group();
-let rotY = 0.5;
+let rotY = Math.PI + 0.35;
 let rotX = 0.15;
 let dragging = false;
 let resumeAt = 0;
@@ -675,43 +519,6 @@ document.body.addEventListener("click", (event) => {
     renderSheet();
     return;
   }
-  if (t.dataset.cancel) {
-    const job = jobById(t.dataset.cancel);
-    if (job && job.status === "новая") {
-      job.status = "отменена";
-      job.note = "Клиент отменил заявку.";
-      job.updated = Date.now();
-      saveJobs();
-      renderJobs();
-    }
-    return;
-  }
-  if (t.dataset.no) {
-    const job = jobById(t.dataset.no);
-    const why = document.getElementById("why" + t.dataset.no);
-    if (job && job.status === "новая") {
-      job.status = "отклонена";
-      job.note = (why && why.value.trim()) || "Мастер не берёт этот заказ.";
-      job.updated = Date.now();
-      saveJobs();
-      renderJobs();
-    }
-    return;
-  }
-  if (t.dataset.ok) {
-    const job = jobById(t.dataset.ok);
-    const next = { "новая": "принята", "принята": "выехал", "выехал": "оплачена" }[job && job.status];
-    if (job && next) {
-      job.status = next;
-      job.updated = Date.now();
-      if (next === "принята") job.note = "Мастер приедет в указанный день. Оплата на месте: наличные или перевод.";
-      if (next === "выехал") job.note = "Мастер выехал. Оплата на месте, когда он будет у вас.";
-      if (next === "оплачена") job.note = "Клиент оплатил мастеру на месте.";
-      saveJobs();
-      renderJobs();
-    }
-    return;
-  }
   if (rebuild) buildFurniture();
   if (t.dataset.kind || t.dataset.variant != null || ["leather", "stain", "smell", "minus", "plus"].includes(t.id)) paint();
   if (t.dataset.area) { area = t.dataset.area; renderSheet(); }
@@ -740,301 +547,79 @@ function esc(value) {
     "'": "&#39;"
   }[ch]));
 }
-const BOARD = "https://mantledb.sh/v2/svezho-a194b684fecf4549/board";
-const STATUSES = ["новая", "принята", "выехал", "оплачена", "отклонена", "отменена", "подтверждена"];
-function freshId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-}
-function normalizeJob(job) {
-  const status = STATUSES.includes(job.status) ? (job.status === "подтверждена" ? "принята" : job.status) : "новая";
-  return {
-    id: String(job.id || freshId()),
-    name: String(job.name ?? ""),
-    phone: String(job.phone ?? ""),
-    address: String(job.address ?? ""),
-    when: String(job.when ?? ""),
-    area: String(job.area ?? ""),
-    lines: String(job.lines ?? ""),
-    sum: Number(job.sum) || 0,
-    status,
-    note: String(job.note ?? ""),
-    updated: Number(job.updated) || 0
-  };
-}
-function loadJobs() {
-  try {
-    const raw = JSON.parse(localStorage.getItem("svezho-jobs") || "[]");
-    if (!Array.isArray(raw)) return [];
-    return raw.filter((job) => job && typeof job === "object").map(normalizeJob);
-  } catch {
-    return [];
-  }
-}
-const jobs = loadJobs();
-let boardPhone = "";
-let pushRev = 0;
-let pollTimer = 0;
-let jobsSig = "";
-function jobById(id) {
-  return jobs.find((job) => job.id === id);
-}
-function phoneTail(value) {
-  const digits = String(value || "").replace(/\D/g, "");
-  return digits.length >= 10 ? digits.slice(-10) : digits;
-}
-function samePhone(a, b) {
-  const left = phoneTail(a);
-  const right = phoneTail(b);
-  return left.length >= 10 && left === right;
-}
-function masterPhone() {
-  try {
-    const master = JSON.parse(localStorage.getItem("svezho-master") || "null");
-    return master && master.phone ? String(master.phone) : "";
-  } catch {
-    return "";
-  }
-}
-function replaceJobs(list) {
-  jobs.splice(0, jobs.length, ...list);
-  localStorage.setItem("svezho-jobs", JSON.stringify(jobs));
-}
-function mergeJobs(local, remote) {
-  const map = new Map();
-  [...remote, ...local].forEach((job) => {
-    const item = normalizeJob(job);
-    const prev = map.get(item.id);
-    if (!prev || item.updated >= prev.updated) map.set(item.id, item);
-  });
-  return [...map.values()].sort((a, b) => b.updated - a.updated);
-}
-async function readBoard() {
-  const response = await fetch(BOARD, { cache: "no-store" });
-  if (!response.ok) throw new Error("board");
-  const data = await response.json();
-  return {
-    phone: String((data && data.phone) || ""),
-    jobs: Array.isArray(data && data.jobs) ? data.jobs.map(normalizeJob) : []
-  };
-}
-async function pushBoard() {
-  const mine = ++pushRev;
-  let remote = { phone: "", jobs: [] };
-  try { remote = await readBoard(); } catch { /* keep the local copy and try again */ }
-  if (mine !== pushRev) return;
-  const merged = mergeJobs(jobs, remote.jobs);
-  const phone = masterPhone() || boardPhone || remote.phone || "";
-  const response = await fetch(BOARD, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ phone, jobs: merged })
-  });
-  if (!response.ok || mine !== pushRev) return;
-  boardPhone = phone;
-  replaceJobs(merged);
-  if (!document.getElementById("cabinet").hidden) renderJobs();
-}
-function saveJobs() {
-  localStorage.setItem("svezho-jobs", JSON.stringify(jobs));
-  pushBoard().catch(() => {});
-}
-async function pullBoard() {
-  try {
-    const remote = await readBoard();
-    if (remote.phone) boardPhone = remote.phone;
-    const merged = mergeJobs(jobs, remote.jobs);
-    const localNewer = jobs.some((job) => {
-      const other = remote.jobs.find((item) => item.id === job.id);
-      return !other || job.updated > other.updated;
-    });
-    replaceJobs(merged);
-    if (!document.getElementById("cabinet").hidden) renderJobs();
-    if (localNewer) pushBoard().catch(() => {});
-  } catch { /* the page still works from this phone until the network answers */ }
-}
-function orderText() {
+function cartSum() {
   const extra = area === "За город" && cart.length ? 700 : 0;
-  const sum = cart.reduce((s, line) => s + line.sum, 0) + extra;
-  return [
-    "Заявка, свежо, Рязань",
-    cart.map((line) => `${line.name} × ${line.qty} — ${money(line.sum)}`).join("\n") || "Пусто",
-    smell ? "Запах: да" : "Запах: нет",
-    area === "За город" ? "Выезд за город" : `Район: ${area}`,
-    `Сумма примерно: ${money(sum)}`,
-    `Адрес: ${document.getElementById("address").value || "—"}`,
-    `Когда: ${document.getElementById("when").value || "—"}`,
-    `Имя: ${document.getElementById("name").value || "—"}`,
-    `Телефон: ${document.getElementById("phone").value || "—"}`
-  ].join("\n");
+  return cart.reduce((s, line) => s + line.sum, 0) + extra;
 }
 function renderSheet() {
   document.getElementById("lines").innerHTML = cart.length
     ? cart.map((line, i) => `<div class="line"><span>${esc(line.name)} × ${esc(line.qty)}</span><span><strong>${esc(money(line.sum))}</strong> <button type="button" data-remove="${i}">Удалить</button></span></div>`).join("")
     : "<p>В заказе пока пусто. Сначала добавьте мебель.</p>";
-  document.getElementById("areas").innerHTML = AREAS.map((name) =>
-    `<button class="chip ${name === area ? "on" : ""}" data-area="${name}" type="button">${name}</button>`).join("");
-}
-const STATUS = { "новая": "Ждёт ответа мастера", "принята": "Мастер принял", "выехал": "Мастер выехал", "оплачена": "Оплачено на месте", "отклонена": "Мастер не берёт", "отменена": "Клиент отменил" };
-let cabinetMode = "master";
-function payLine() {
-  const phone = masterPhone() || boardPhone;
-  return phone
-    ? `Оплата на месте: наличные или перевод на ${phone}. На сайте деньги не списываются.`
-    : "Оплата на месте: наличные или перевод на номер мастера. На сайте деньги не списываются.";
-}
-function clientPhoneValue() {
-  const field = document.getElementById("clientPhone");
-  return (field && field.value.trim()) || localStorage.getItem("svezho-client") || "";
-}
-function renderJobs() {
-  const box = document.getElementById("jobs");
-  const empty = document.getElementById("jobs-empty");
-  const mine = clientPhoneValue();
-  const visible = cabinetMode === "client" ? jobs.filter((job) => samePhone(job.phone, mine)) : jobs.slice();
-  const sig = cabinetMode + "|" + mine + "|" + payLine() + "|" + JSON.stringify(visible);
-  if (sig === jobsSig) return;
-  jobsSig = sig;
-  empty.hidden = visible.length > 0;
-  empty.textContent = cabinetMode === "client"
-    ? (phoneTail(mine).length >= 10 ? "По этому номеру заявок нет." : "Введите телефон, который указали в заказе.")
-    : "Заявок пока нет. Когда клиент нажмёт «Оформить заказ», она появится здесь.";
-  const next = { "принята": "Выехал", "выехал": "Клиент оплатил" };
-  box.innerHTML = visible.map((job) => {
-    const call = cabinetMode === "client" && (masterPhone() || boardPhone) && (job.status === "принята" || job.status === "выехал")
-      ? `<p><a href="tel:+7${esc(phoneTail(masterPhone() || boardPhone))}">Позвонить мастеру</a></p>` : "";
-    const actions = cabinetMode === "client"
-      ? (job.status === "новая" ? `<div class="actions"><button type="button" data-cancel="${esc(job.id)}">Отменить заявку</button></div>` : "")
-      : job.status === "новая"
-        ? `<input class="why" id="why${esc(job.id)}" placeholder="Если не берёте, коротко почему" /><div class="actions"><button class="yes" type="button" data-ok="${esc(job.id)}">Принять</button><button type="button" data-no="${esc(job.id)}">Отклонить</button></div>`
-        : `<div class="actions">${next[job.status] ? `<button class="yes" type="button" data-ok="${esc(job.id)}">${next[job.status]}</button>` : ""}</div>`;
-    return `<article class="job"><strong>${esc(STATUS[job.status] || job.status)} · ${esc(money(job.sum || 0))}</strong><p>${esc(job.name)}, ${esc(job.phone)}</p><p>${esc(job.when)} · ${esc(job.area)} · ${esc(job.address)}</p><p>${esc(job.lines)}</p><p class="fine">Входит чистка этой мебели у клиента дома. Пятна и запах входят, только если они есть в строке заказа. Старые пятна могут остаться, мебель сохнет несколько часов.</p><p class="fine">${esc(payLine())}</p>${job.note ? `<p>${esc(job.note)}</p>` : ""}${call}${actions}</article>`;
+  document.getElementById("areas").innerHTML = AREAS.map((name) => {
+    const label = name === "За город" ? "За город, +700 ₽" : name;
+    return `<button class="chip ${name === area ? "on" : ""}" data-area="${name}" type="button">${label}</button>`;
   }).join("");
+  const extra = area === "За город" && cart.length ? 700 : 0;
+  const total = document.getElementById("total");
+  total.textContent = cart.length
+    ? (extra ? `Итого ${money(cartSum())}. В том числе выезд за город 700 ₽.` : `Итого ${money(cartSum())}.`)
+    : "Итого 0 ₽.";
 }
-function startPoll() {
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => {
-    if (document.hidden || document.getElementById("cabinet").hidden) return;
-    pullBoard();
-  }, 6000);
+function isoDate(date) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
 }
-function showCabinet(mode) {
-  cabinetMode = mode;
-  jobsSig = "";
-  document.getElementById("cabinetTitle").textContent = mode === "client" ? "Мои заявки" : "Заявки клиентов";
-  document.getElementById("cabinetLead").textContent = mode === "client"
-    ? "Здесь статус вашей заявки. Мастер видит её у себя. Деньги он не берёт заранее: платите на месте, наличными или переводом."
-    : "Примите заявку или отклоните и напишите, почему. Деньги клиент отдаёт вам на месте.";
-  document.getElementById("clientLookup").hidden = mode !== "client";
-  if (mode === "client") document.getElementById("clientPhone").value = localStorage.getItem("svezho-client") || "";
-  document.getElementById("cabinet").hidden = false;
-  document.getElementById("shop").hidden = true;
-  document.getElementById("bar").hidden = true;
-  document.getElementById("sheet").classList.remove("open");
-  document.getElementById("gate").classList.remove("open");
-  renderJobs();
-  startPoll();
-  pullBoard();
+function phoneOk(value) {
+  const digits = String(value).replace(/\D/g, "");
+  const rest = digits.length === 11 && (digits[0] === "7" || digits[0] === "8") ? digits.slice(1) : digits;
+  return rest.length === 10 && rest[0] === "9";
 }
-function showMaster() { showCabinet("master"); }
-function showShop() {
-  clearInterval(pollTimer);
-  document.getElementById("cabinet").hidden = true;
-  document.getElementById("shop").hidden = false;
-  document.getElementById("bar").hidden = false;
-  resize();
+function addressOk(value) {
+  const text = value.trim();
+  const letters = (text.match(/[A-Za-zА-Яа-яЁё]/g) || []).length;
+  return text.length >= 8 && letters >= 4 && /\d/.test(text);
 }
-document.getElementById("clientFind").onclick = () => {
-  const phone = document.getElementById("clientPhone").value.trim();
-  if (phoneTail(phone).length < 10) return;
-  localStorage.setItem("svezho-client", phone);
-  jobsSig = "";
-  renderJobs();
-  pullBoard();
-};
-document.getElementById("open").onclick = () => { renderSheet(); document.getElementById("sheet").classList.add("open"); };
-document.getElementById("close").onclick = () => document.getElementById("sheet").classList.remove("open");
-document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") e.currentTarget.classList.remove("open"); };
-function openGate() {
-  const known = JSON.parse(localStorage.getItem("svezho-master") || "null");
-  document.getElementById("who").hidden = false;
-  document.getElementById("masterForm").hidden = true;
-  document.getElementById("gateLead").textContent = known
-    ? "Введите почту и пароль, которые сохранили в первый раз."
-    : "Первый раз: почта, телефон и пароль запоминаются на этом телефоне. Заявки открываются здесь.";
-  document.getElementById("phoneLabel").hidden = !!known;
-  document.getElementById("gateGo").textContent = known ? "Войти" : "Зарегистрироваться";
-  document.getElementById("gateErr").hidden = true;
-  document.getElementById("gate").classList.add("open");
+function nameOk(value) {
+  return /[A-Za-zА-Яа-яЁё]{2,}/.test(value.trim());
 }
-document.getElementById("gear").onclick = openGate;
-document.getElementById("asClient").onclick = () => showCabinet("client");
-document.getElementById("asMaster").onclick = () => {
-  document.getElementById("who").hidden = true;
-  document.getElementById("masterForm").hidden = false;
-};
-document.getElementById("gateClose").onclick = () => document.getElementById("gate").classList.remove("open");
-document.getElementById("gate").onclick = (e) => { if (e.target.id === "gate") e.currentTarget.classList.remove("open"); };
-document.getElementById("leave").onclick = () => showShop();
-document.getElementById("gateGo").onclick = () => {
-  const mail = document.getElementById("masterMail").value.trim();
-  const phone = document.getElementById("masterPhone").value.trim();
-  const pass = document.getElementById("masterPass").value;
-  const err = document.getElementById("gateErr");
-  const known = JSON.parse(localStorage.getItem("svezho-master") || "null");
-  if (!mail || pass.length < 4 || (!known && phone.length < 6)) {
-    err.hidden = false;
-    err.textContent = known ? "Нужны почта и пароль, хотя бы 4 знака." : "Нужны почта, телефон и пароль от 4 знаков.";
-    return;
-  }
-  if (known && (known.mail !== mail || known.pass !== pass)) {
-    err.hidden = false;
-    err.textContent = "Почта или пароль не сходятся.";
-    return;
-  }
-  const savedPhone = known && known.phone ? known.phone : phone;
-  if (!known) localStorage.setItem("svezho-master", JSON.stringify({ mail, phone: savedPhone, pass }));
-  boardPhone = savedPhone;
-  err.hidden = true;
-  saveJobs();
-  showMaster();
-};
-document.getElementById("when").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+const MASTER_PHONE = "";
+const call = document.getElementById("call");
+if (MASTER_PHONE) call.href = "tel:" + MASTER_PHONE.replace(/[^\d+]/g, "");
+const when = document.getElementById("when");
+when.min = isoDate(new Date());
+when.value = isoDate(new Date(Date.now() + 86400000));
 document.getElementById("send").onclick = () => {
   const sent = document.getElementById("sent");
   const name = document.getElementById("name").value.trim();
   const phone = document.getElementById("phone").value.trim();
   const address = document.getElementById("address").value.trim();
-  if (!cart.length || name.length < 2 || phone.length < 6 || address.length < 3) {
+  const day = when.value;
+  if (!cart.length) {
     sent.hidden = false;
-    sent.textContent = !cart.length
-      ? "Сначала нажмите «Добавить в заказ». Цифра у «Заказ» — это корзина, ещё не заявка."
-      : "Нужны имя, телефон и адрес, иначе мастеру некуда ехать.";
+    sent.textContent = "Сначала нажмите «Добавить в заказ». Цифра у «Заказ» — это корзина.";
     return;
   }
-  const extra = area === "За город" ? 700 : 0;
-  const sum = cart.reduce((s, line) => s + line.sum, 0) + extra;
-  localStorage.setItem("svezho-client", phone);
-  jobs.unshift({
-    id: freshId(),
-    name,
-    phone,
-    address,
-    when: document.getElementById("when").value,
-    area,
-    lines: cart.map((line) => `${line.name} × ${line.qty}`).join(", "),
-    sum,
-    status: "новая",
-    note: "",
-    updated: Date.now()
-  });
-  saveJobs();
-  cart = [];
-  paint();
-  sent.hidden = true;
-  showCabinet("client");
+  if (!nameOk(name) || !phoneOk(phone) || !addressOk(address) || !day || day < when.min) {
+    sent.hidden = false;
+    sent.textContent = "Нужны имя, российский мобильный номер, улица с номером дома и дата не раньше сегодня.";
+    return;
+  }
+  const lines = cart.map((line) => `${line.name} × ${line.qty} — ${money(line.sum)}`).join("\n");
+  sent.hidden = false;
+  sent.textContent = `Проговорите мастеру по телефону:\n${lines}\n${area}${area === "За город" ? ", +700 ₽" : ""}\n${address}, ${day}\n${name}, ${phone}\nИтого ${money(cartSum())}. Сайт это не сохранил.`;
 };
+localStorage.removeItem("svezho-jobs");
+localStorage.removeItem("svezho-master");
+localStorage.removeItem("svezho-client");
+document.getElementById("open").onclick = () => {
+  renderSheet();
+  document.getElementById("sheet").classList.add("open");
+};
+document.getElementById("close").onclick = () => document.getElementById("sheet").classList.remove("open");
+document.getElementById("sheet").onclick = (e) => { if (e.target.id === "sheet") e.currentTarget.classList.remove("open"); };
+resize();
 paint();
-pullBoard();
+
 </script>
 </body>
 </html>

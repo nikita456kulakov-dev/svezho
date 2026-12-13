@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#12161c" />
-<meta name="description" content="Химчистка диванов, кресел и матрасов в Выксе. Цена видна сразу, мастер приезжает домой, оплата на месте. Демо-версия." />
-<meta property="og:title" content="свежо — химчистка мебели в Выксе" />
+<meta name="description" content="Химчистка мебели в Выксе на дому. Диван от 2 000 ₽, цена видна сразу, оплата после работы." />
+<meta property="og:title" content="Химчистка мебели в Выксе на дому — свежо" />
 <meta property="og:description" content="Выберите мебель и сразу увидьте цену. Мастер приезжает домой, оплата на месте." />
 <meta property="og:image" content="https://nikita456kulakov-dev.github.io/svezho/preview.png" />
 <meta property="og:url" content="https://nikita456kulakov-dev.github.io/svezho/" />
 <meta property="og:type" content="website" />
-<title>свежо — химчистка мебели в Выксе</title>
+<title>Химчистка мебели в Выксе на дому — свежо</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <style>
   @font-face { font-family: Manrope; font-weight: 500 800; font-display: swap; src: url("vendor/fonts/manrope-cyr.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -153,7 +153,7 @@
     <header>
       <div class="brand"><span id="brandName">свежо</span><small id="demoTag">демо-версия</small></div>
       <div style="display:flex;gap:8px">
-        <a class="call" id="call" href="#how">Позвонить</a>
+        <a class="call" id="call" href="#shop">Заказать чистку</a>
         <button class="order-btn" id="open" type="button">Заказ <span class="badge" id="count">0</span></button>
       </div>
     </header>
@@ -163,7 +163,7 @@
     <p class="lead" id="lead">Выберите мебель и сразу увидите цену. Чистим у вас дома.</p>
     <div class="shop-grid">
     <div class="stage" id="stage">
-      <div class="poster" id="poster">Модель открывается. Цену можно считать сразу.</div>
+      <div class="poster" id="poster" hidden></div>
       <div class="hint" id="hint">Потяните, чтобы повернуть</div>
       <div class="err" id="err" hidden></div>
     </div>
@@ -172,9 +172,9 @@
     <section class="panel">
       <h2 id="title">Диван</h2>
       <div class="seg" id="variants"></div>
-      <div class="row" id="leatherRow"><span id="leatherLabel">Кожа +30%</span><button class="switch" id="leather" type="button" aria-label="Кожа плюс 30 процентов"><i></i></button></div>
+      <div class="row" id="leatherRow"><span id="leatherLabel">Кожа +500 ₽</span><button class="switch" id="leather" type="button" aria-label="Кожа плюс 500 рублей"><i></i></button></div>
       <div class="row"><span id="stainLabel">Пятна +300 ₽</span><button class="switch" id="stain" type="button" aria-label="Пятна плюс 300 рублей"><i></i></button></div>
-      <div class="row"><span id="smellLabel">Запах +30%</span><button class="switch" id="smell" type="button" aria-label="Запах плюс 30 процентов"><i></i></button></div>
+      <div class="row"><span id="smellLabel">Запах +400 ₽</span><button class="switch" id="smell" type="button" aria-label="Запах плюс 400 рублей"><i></i></button></div>
       <div class="row">
         <span>Количество</span>
         <div class="step">
@@ -189,16 +189,17 @@
     <section class="panel" id="how">
       <h2>Как это проходит</h2>
       <ol class="steps">
-        <li id="step1"></li>
-        <li id="step2"></li>
-        <li id="step3"></li>
+        <li id="step1">Выбираете мебель и видите цену.</li>
+        <li id="step2">Оставляете заявку: адрес, дата, телефон.</li>
+        <li id="step3">Мастер звонит и подтверждает время.</li>
+        <li id="step4">Приезжает, чистит, вы проверяете результат и платите на месте.</li>
       </ol>
       <p class="fine" id="outTownLine"></p>
       <p class="fine" id="demoNote"></p>
     </section>
     <section class="panel" id="included">
       <h2>Что входит</h2>
-      <p class="fine" id="includedLine"></p>
+      <p class="fine" id="includedLine">Чистка выбранной мебели у вас дома. Пятна и запах входят, только если вы их отметили.</p>
       <p class="fine" id="stainLine"></p>
       <p class="fine" id="leatherLine"></p>
       <p class="fine" id="dryLine"></p>
@@ -215,17 +216,17 @@
       </details>
       <details>
         <summary>Как платить?</summary>
-        <p class="fine">На месте: наличные или перевод на номер мастера. Сайт деньги не списывает и заявку не хранит.</p>
+        <p class="fine">На месте: наличные или перевод на номер мастера. Оплата после работы.</p>
       </details>
     </section>
     <section class="panel" id="contacts">
       <h2>Контакты</h2>
-      <p class="fine" id="contactLine">Выкса. Телефон появится на кнопке «Позвонить», когда страница станет вашей.</p>
+      <p class="fine" id="contactLine">Выкса. Ежедневно, 9:00–20:00.</p>
     </section>
   </div>
   <div class="bar" id="bar">
     <div class="bar-in">
-      <div class="sum"><small>Предварительно</small><strong id="now">0 ₽</strong></div>
+      <div class="sum"><small>Предварительно</small><strong id="now">2 500 ₽</strong></div>
       <button class="add" id="add" type="button">Добавить в заказ</button>
     </div>
   </div>
@@ -265,18 +266,19 @@ const SITE = {
   hours: "Ежедневно, 9:00–20:00",
   districts: ["Выкса", "Кулебаки", "Навашино", "Муром", "Меленки"],
   outTown: 700,
-  leather: 0.3,
+  leather: 500,
   stain: 300,
-  smell: 0.3,
+  smell: 400,
   demo: true,
   demoLabel: "демо-версия",
   demoSent: "Это демо, заявка никуда не отправляется.",
-  callMissing: "В вашей версии здесь будет ваш номер",
+  callMissing: "Номер поставим ваш",
   lead: "Выберите мебель и сразу увидите цену. Чистим у вас дома.",
   steps: [
-    "Посчитайте цену: мебель, пятна, запах, район.",
-    "Позвоните или оставьте заявку. Договоримся о времени.",
-    "Мастер почистит мебель у вас дома. Оплата на месте."
+    "Выбираете мебель и видите цену.",
+    "Оставляете заявку: адрес, дата, телефон.",
+    "Мастер звонит и подтверждает время.",
+    "Приезжает, чистит, вы проверяете результат и платите на месте."
   ],
   stainNote: "Старые пятна уходят не всегда. Мастер скажет об этом до начала работы.",
   leatherNote: "Кожу чистят отдельно от ткани. Состав мастер называет до начала работы.",
@@ -542,8 +544,7 @@ function buildFurniture() {
   const url = FILES[kind][variant];
   const mine = ++token;
   const poster = document.getElementById("poster");
-  poster.hidden = false;
-  poster.textContent = "Модель открывается. Цену можно считать сразу.";
+  poster.hidden = true;
   loadGLB(url).then((scene) => {
     if (mine !== token) return;
     root.remove(furniture);
@@ -553,7 +554,7 @@ function buildFurniture() {
     poster.hidden = true;
   }).catch((error) => {
     poster.hidden = false;
-    poster.textContent = "Модель не открылась. Цену всё равно можно посчитать.";
+    poster.textContent = "Модель не загрузилась. Цену можно посчитать рядом.";
     console.error(error);
   });
 }
@@ -607,9 +608,10 @@ if (viewOk) {
 
 function unitOf(itemKind, itemVariant, itemLeather, itemStain, itemSmell) {
   const base = CATALOG[itemKind].variants[itemVariant][1];
-  let price = base * (itemLeather ? 1 + SITE.leather : 1);
+  let price = base;
+  if (itemLeather) price += SITE.leather;
   if (itemStain) price += SITE.stain;
-  if (itemSmell) price += Math.round(base * SITE.smell / 10) * 10;
+  if (itemSmell) price += SITE.smell;
   return price;
 }
 function unit() {
@@ -729,13 +731,13 @@ function nameOk(value) {
   return /[A-Za-zА-Яа-яЁё]{2,}/.test(value.trim());
 }
 const call = document.getElementById("call");
-if (SITE.phone) call.href = "tel:" + SITE.phone.replace(/[^\d+]/g, "");
-else call.addEventListener("click", (event) => {
-  event.preventDefault();
-  const note = document.getElementById("callNote");
-  note.hidden = false;
-  note.textContent = SITE.callMissing;
-});
+if (SITE.phone) {
+  call.textContent = "Позвонить";
+  call.href = "tel:" + SITE.phone.replace(/[^\d+]/g, "");
+} else {
+  call.textContent = "Заказать чистку";
+  call.href = "#shop";
+}
 document.getElementById("headline").textContent = `Химчистка мебели на дому в ${SITE.cityIn}.`;
 document.getElementById("brandName").textContent = SITE.brand;
 const demoTag = document.getElementById("demoTag");
@@ -752,19 +754,21 @@ document.getElementById("leatherLine").textContent = SITE.leatherNote;
 document.getElementById("dryLine").textContent = SITE.dryNote;
 document.getElementById("payLine").textContent = SITE.payNote;
 document.getElementById("phoneHint").textContent = SITE.phoneHint;
-document.title = `${SITE.brand} — химчистка мебели в ${SITE.cityIn}`;
-const pageDesc = `Химчистка диванов, кресел и матрасов в ${SITE.cityIn}. Цена видна сразу, мастер приезжает домой, оплата на месте.${SITE.demo ? " Демо-версия." : ""}`;
+document.title = `Химчистка мебели в ${SITE.cityIn} на дому — ${SITE.brand}`;
+const pageDesc = `Химчистка мебели в ${SITE.cityIn} на дому. Диван от 2 000 ₽, цена видна сразу, оплата после работы.`;
 document.querySelector('meta[name="description"]').setAttribute("content", pageDesc);
-document.querySelector('meta[property="og:title"]').setAttribute("content", `${SITE.brand} — химчистка мебели в ${SITE.cityIn}`);
+document.querySelector('meta[property="og:title"]').setAttribute("content", document.title);
 document.querySelector('meta[property="og:description"]').setAttribute("content", SITE.lead);
 document.getElementById("hours").textContent = `${SITE.hours}. Дату выбираете в заказе, мастер подтверждает по телефону.`;
 document.getElementById("districts").textContent = `${SITE.districts.join(", ")}. За город дороже на ${SITE.outTown} ₽.`;
-document.getElementById("leatherLabel").textContent = `Кожа +${Math.round(SITE.leather * 100)}%`;
+document.getElementById("leatherLabel").textContent = `Кожа +${SITE.leather} ₽`;
+document.getElementById("leather").setAttribute("aria-label", `Кожа плюс ${SITE.leather} рублей`);
 document.getElementById("stainLabel").textContent = `Пятна +${SITE.stain} ₽`;
-document.getElementById("smellLabel").textContent = `Запах +${Math.round(SITE.smell * 100)}%`;
+document.getElementById("smellLabel").textContent = `Запах +${SITE.smell} ₽`;
+document.getElementById("smell").setAttribute("aria-label", `Запах плюс ${SITE.smell} рублей`);
 document.getElementById("contactLine").textContent = SITE.phone
   ? `${SITE.city}. ${SITE.phone}. ${SITE.hours}.`
-  : `${SITE.city}. ${SITE.callMissing}`;
+  : `${SITE.city}. ${SITE.hours}.`;
 const when = document.getElementById("when");
 when.min = isoDate(new Date());
 when.value = isoDate(new Date(Date.now() + 86400000));

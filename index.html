@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#12161c" />
-<meta name="description" content="Химчистка диванов, кресел и матрасов в Рязани. Цена видна сразу, мастер приезжает домой, оплата на месте. Демо-версия." />
-<meta property="og:title" content="свежо — химчистка мебели в Рязани" />
+<meta name="description" content="Химчистка диванов, кресел и матрасов в Выксе. Цена видна сразу, мастер приезжает домой, оплата на месте. Демо-версия." />
+<meta property="og:title" content="свежо — химчистка мебели в Выксе" />
 <meta property="og:description" content="Выберите мебель и сразу увидьте цену. Мастер приезжает домой, оплата на месте." />
 <meta property="og:image" content="https://nikita456kulakov-dev.github.io/svezho/preview.png" />
 <meta property="og:url" content="https://nikita456kulakov-dev.github.io/svezho/" />
 <meta property="og:type" content="website" />
-<title>свежо — химчистка мебели в Рязани</title>
+<title>свежо — химчистка мебели в Выксе</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <style>
   @font-face { font-family: Manrope; font-weight: 500 800; font-display: swap; src: url("vendor/fonts/manrope-cyr.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -159,7 +159,7 @@
     </header>
     <p class="call-note" id="callNote" hidden></p>
     <div id="shop">
-    <h1 id="headline">Химчистка мебели на дому в Рязани.</h1>
+    <h1 id="headline">Химчистка мебели на дому в Выксе.</h1>
     <p class="lead" id="lead">Выберите мебель и сразу увидите цену. Чистим у вас дома.</p>
     <div class="shop-grid">
     <div class="stage" id="stage">
@@ -211,7 +211,7 @@
       </details>
       <details>
         <summary>Куда выезжаете?</summary>
-        <p class="fine" id="districts">Московский, Советский, Октябрьский, Железнодорожный. За город дороже на 700 ₽.</p>
+        <p class="fine" id="districts">Выкса, Кулебаки, Навашино, Муром, Меленки. За город дороже на 700 ₽.</p>
       </details>
       <details>
         <summary>Как платить?</summary>
@@ -220,7 +220,7 @@
     </section>
     <section class="panel" id="contacts">
       <h2>Контакты</h2>
-      <p class="fine" id="contactLine">Рязань. Телефон появится на кнопке «Позвонить», когда страница станет вашей.</p>
+      <p class="fine" id="contactLine">Выкса. Телефон появится на кнопке «Позвонить», когда страница станет вашей.</p>
     </section>
   </div>
   <div class="bar" id="bar">
@@ -238,7 +238,7 @@
       <label>Дата<input id="when" type="date" /><span class="field-err" id="whenErr" hidden></span></label>
       <div class="chips" id="times"></div>
       <label>Имя<input id="name" autocomplete="name" placeholder="Как к вам обращаться" /><span class="field-err" id="nameErr" hidden></span></label>
-      <label>Телефон<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 4912 00-00-00" /><span class="fine" id="phoneHint"></span><span class="field-err" id="phoneErr" hidden></span></label>
+      <label>Телефон<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" /><span class="fine" id="phoneHint"></span><span class="field-err" id="phoneErr" hidden></span></label>
       <p class="total" id="total"></p>
       <p class="fine" id="payLine"></p>
       <p class="lead" id="sent" hidden></p>
@@ -259,11 +259,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const SITE = {
   brand: "свежо",
-  city: "Рязань",
-  cityIn: "Рязани",
+  city: "Выкса",
+  cityIn: "Выксе",
   phone: "",
   hours: "Ежедневно, 9:00–20:00",
-  districts: ["Московский", "Советский", "Октябрьский", "Железнодорожный"],
+  districts: ["Выкса", "Кулебаки", "Навашино", "Муром", "Меленки"],
   outTown: 700,
   leather: 0.3,
   stain: 300,
@@ -283,7 +283,7 @@ const SITE = {
   dryNote: "Сушка занимает несколько часов. Мебель не увозят.",
   payNote: "Оплата на месте: наличные или перевод на номер мастера. Сайт ничего не списывает и не сохраняет имя, телефон и адрес.",
   emptyCart: "В заказе пока пусто. Выберите мебель и нажмите «Добавить в заказ».",
-  phoneHint: "11 цифр, первая 7 или 8. Городской тоже подходит: +7 4912 00-00-00.",
+  phoneHint: "11 цифр, первая 7 или 8.",
   slots: ["утро", "день", "вечер"],
   sofa: [["2 места", 2000], ["3 места", 2500], ["Угловой", 3500]],
   chair: [["Обычное", 1000], ["Раскладное", 1400]],

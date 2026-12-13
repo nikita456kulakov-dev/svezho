@@ -140,6 +140,11 @@
   .faq details { border-top: 1px solid var(--line); padding: 10px 0; }
   .faq summary { cursor: pointer; font-weight: 700; }
   .fine { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .fine a, footer a { color: var(--paper); }
+  #split { display: block; max-width: 168px; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 650; line-height: 1.3; }
+  label.check { display: flex; gap: 10px; align-items: flex-start; }
+  label.check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; }
+  footer { margin-top: 28px; }
   #sent { white-space: pre-line; }
   .why { width: 100%; margin-top: 8px; }
   .err { position: absolute; left: 16px; right: 16px; top: 16px; color: #ffd0d0; font-size: 14px; }
@@ -160,7 +165,7 @@
     <p class="call-note" id="callNote" hidden></p>
     <div id="shop">
     <h1 id="headline">Химчистка мебели на дому в Выксе.</h1>
-    <p class="lead" id="lead">Выберите мебель и сразу увидите цену. Чистим у вас дома.</p>
+    <p class="lead" id="lead">Выберите мебель и сразу увидите цену. Мастер приедет в удобное время и почистит у вас дома. Оплата после работы.</p>
     <div class="shop-grid">
     <div class="stage" id="stage">
       <div class="poster" id="poster" hidden></div>
@@ -218,15 +223,31 @@
         <summary>Как платить?</summary>
         <p class="fine">На месте: наличные или перевод на номер мастера. Оплата после работы.</p>
       </details>
+      <details>
+        <summary>Сколько сохнет?</summary>
+        <p class="fine">Несколько часов. Мебель не увозят. Точное время зависит от ткани и комнаты.</p>
+      </details>
+      <details>
+        <summary>Если пятно не отойдёт?</summary>
+        <p class="fine">Старые пятна уходят не всегда. Мастер говорит об этом до начала работы.</p>
+      </details>
+      <details>
+        <summary>Что такое выезд за город?</summary>
+        <p class="fine">Плюс 700 ₽, если адрес дальше Выксы, Кулебак, Навашино, Мурома и Меленков.</p>
+      </details>
     </section>
     <section class="panel" id="contacts">
       <h2>Контакты</h2>
       <p class="fine" id="contactLine">Выкса. Ежедневно, 9:00–20:00.</p>
     </section>
+    <footer>
+      <p class="fine">свежо · Выкса · демо-версия</p>
+      <p class="fine"><a href="privacy.html">Политика конфиденциальности</a></p>
+    </footer>
   </div>
   <div class="bar" id="bar">
     <div class="bar-in">
-      <div class="sum"><small>Предварительно</small><strong id="now">2 500 ₽</strong></div>
+      <div class="sum"><small>Предварительно</small><strong id="now">2 500 ₽</strong><span id="split">Диван, 3 места — 2 500 ₽</span></div>
       <button class="add" id="add" type="button">Добавить в заказ</button>
     </div>
   </div>
@@ -235,11 +256,15 @@
       <div class="row" style="margin-top:0"><h2 style="margin:0">Заказ</h2><button id="close" type="button">Закрыть</button></div>
       <div id="lines"></div>
       <div class="chips" id="areas"></div>
+      <label>Имя<input id="name" autocomplete="name" placeholder="Как к вам обращаться" /><span class="field-err" id="nameErr" hidden></span></label>
+      <label>Телефон<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" /><span class="fine" id="phoneHint"></span><span class="field-err" id="phoneErr" hidden></span></label>
       <label>Улица и дом<input id="address" autocomplete="street-address" placeholder="Например, Мира 5" /><span class="field-err" id="addressErr" hidden></span></label>
       <label>Дата<input id="when" type="date" /><span class="field-err" id="whenErr" hidden></span></label>
       <div class="chips" id="times"></div>
-      <label>Имя<input id="name" autocomplete="name" placeholder="Как к вам обращаться" /><span class="field-err" id="nameErr" hidden></span></label>
-      <label>Телефон<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" /><span class="fine" id="phoneHint"></span><span class="field-err" id="phoneErr" hidden></span></label>
+      <label>Комментарий<input id="note" autocomplete="off" placeholder="Пятно, этаж, домофон. Можно не писать" /></label>
+      <label class="check"><input id="consent" type="checkbox" /> Согласен на обработку данных</label>
+      <p class="fine"><a href="privacy.html">Политика конфиденциальности</a></p>
+      <span class="field-err" id="consentErr" hidden></span>
       <p class="total" id="total"></p>
       <p class="fine" id="payLine"></p>
       <p class="lead" id="sent" hidden></p>
@@ -273,7 +298,7 @@ const SITE = {
   demoLabel: "демо-версия",
   demoSent: "Это демо, заявка никуда не отправляется.",
   callMissing: "Номер поставим ваш",
-  lead: "Выберите мебель и сразу увидите цену. Чистим у вас дома.",
+  lead: "Выберите мебель и сразу увидите цену. Мастер приедет в удобное время и почистит у вас дома. Оплата после работы.",
   steps: [
     "Выбираете мебель и видите цену.",
     "Оставляете заявку: адрес, дата, телефон.",
@@ -645,6 +670,13 @@ function paint() {
     button.setAttribute("aria-pressed", on ? "true" : "false");
   });
   document.getElementById("now").textContent = money(unit() * qty);
+  const baseName = `${item.title}, ${item.variants[variant][0]} — ${money(item.variants[variant][1])}`;
+  const extras = [];
+  if (leather) extras.push(`кожа +${money(SITE.leather)}`);
+  if (stain) extras.push(`пятна +${money(SITE.stain)}`);
+  if (smell) extras.push(`запах +${money(SITE.smell)}`);
+  if (qty > 1) extras.push(`× ${qty}`);
+  document.getElementById("split").textContent = [baseName, ...extras].join(", ");
   const stageEl = document.getElementById("stage");
   stageEl.classList.toggle("stain", stain);
   stageEl.classList.toggle("smell", smell);
@@ -788,6 +820,20 @@ function fieldError(id, message) {
 ["name", "phone", "address", "when"].forEach((id) => {
   document.getElementById(id).addEventListener("input", () => fieldError(id, ""));
 });
+document.getElementById("phone").addEventListener("input", (event) => {
+  let digits = event.target.value.replace(/\D/g, "").slice(0, 11);
+  if (digits.startsWith("8")) digits = "7" + digits.slice(1);
+  if (digits && !digits.startsWith("7")) digits = ("7" + digits).slice(0, 11);
+  const p = digits.split("");
+  let out = "";
+  if (p.length) out = "+7";
+  if (p.length > 1) out += " " + p.slice(1, 4).join("");
+  if (p.length > 4) out += " " + p.slice(4, 7).join("");
+  if (p.length > 7) out += "-" + p.slice(7, 9).join("");
+  if (p.length > 9) out += "-" + p.slice(9, 11).join("");
+  event.target.value = out;
+});
+document.getElementById("consent").addEventListener("change", () => fieldError("consent", ""));
 document.getElementById("send").onclick = () => {
   const sent = document.getElementById("sent");
   const name = document.getElementById("name").value.trim();
@@ -803,11 +849,13 @@ document.getElementById("send").onclick = () => {
   const phoneBad = phoneOk(phone) ? "" : "Нужен номер из 11 цифр, первая 7 или 8.";
   const addressBad = addressOk(address) ? "" : "Напишите улицу и номер дома, например Мира 5.";
   const dateBad = day && day >= when.min ? "" : "Дата не раньше сегодня.";
+  const consentBad = document.getElementById("consent").checked ? "" : "Нужно согласие на обработку данных.";
   fieldError("name", nameBad);
   fieldError("phone", phoneBad);
   fieldError("address", addressBad);
   fieldError("when", dateBad);
-  if (nameBad || phoneBad || addressBad || dateBad) {
+  fieldError("consent", consentBad);
+  if (nameBad || phoneBad || addressBad || dateBad || consentBad) {
     sent.hidden = true;
     return;
   }
